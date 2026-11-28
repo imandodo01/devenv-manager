@@ -70,6 +70,10 @@ npm run tauri build
 
 M0 established the native application foundation. Installer bundling remains disabled until the project makes an explicit packaging, icon, and signing decision.
 
+## Current milestone verification
+
+M3 source review identified and corrected a Java legacy-version normalization issue; regression tests are committed. The updated M3 candidate has not yet completed local automated or Windows verification. M2's accepted Windows evidence is recorded separately and does not substitute for M3 verification. See [M3 milestone status](docs/milestones/M3_VERSION_MANAGEMENT.md).
+
 ## Current capability boundary
 
 - M2 delivers bounded, read-only inventory for Node.js, PHP, Java, Rust (`rustc` and Cargo), Git, and Composer. Python is deferred.
