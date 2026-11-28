@@ -1,6 +1,6 @@
 # M2 — Environment Inventory & Runtime Detection
 
-**Development:** Completed (merged 2026-11-19) | **Test Preparation:** Ready | **Acceptance:** Pending final read-only verification and explicit sign-off  
+**Development:** Completed (merged 2026-11-19) | **Test Preparation:** Ready | **Acceptance:** Accepted by user on 2026-11-28  
 **Issue:** [#11 — Implement read-only environment inventory](https://github.com/imandodo01/devenv-manager/issues/11)  
 **Planning decision:** [PR #5 — approved support matrix and detection policy](https://github.com/imandodo01/devenv-manager/pull/5)
 **Dependency:** M0 and M1 accepted
@@ -119,9 +119,9 @@ Do not collapse missing, ambiguous, and error into an empty list or a generic fa
 - [x] Environment UI shows real detected data and honest unavailable/ambiguous/error states (Windows screenshots reviewed).
 - [x] Tests cover found, missing, duplicate/ambiguous, invalid path, malformed output, process failure, timeout, and relevant error cases.
 - [x] Lint, typecheck, frontend tests/build, formatting, Cargo tests, and Clippy pass on the user's Windows machine.
-- [ ] Final Windows read-only check confirms Process/User/Machine PATH values are unchanged; visual detection was verified, but before/after PATH evidence was not recorded.
+- [x] Final Windows read-only check confirms Process/User/Machine PATH values are unchanged; user captured before/after snapshots and verified equality on 2026-11-28.
 - [x] Product docs, test strategy, and acceptance register are updated.
-- [ ] Explicit user acceptance is recorded (implementation has already been merged with the user's merge authorization).
+- [x] Explicit user acceptance recorded on 2026-11-28; user approved M2 closure after reviewing the Windows verification evidence.
 
 ## Verification plan
 
@@ -180,5 +180,8 @@ These activities must not introduce competing runtime types, start environment m
 - Node.js was displayed as detected but with incomplete inspection notes because configured `NVM_HOME` and `NVM_SYMLINK` directories do not exist on this workstation. This is visible and honest diagnostic behavior, but should be reviewed later if the user does not intend to configure NVM.
 - No evidence was supplied for independent executable/version comparison using `Get-Command`, or before/after Process/User/Machine PATH equality. Do not mark those checks passed.
 
-**Remaining acceptance gate**
-Run the read-only comparison in section 6 of [M2_LOCAL_VERIFICATION.md](../testing/M2_LOCAL_VERIFICATION.md), or explicitly defer it with rationale, then record user acceptance. No PATH or environment mutation is part of this step.
+**Final acceptance record — 2026-11-28**
+- The user independently compared executable paths and versions for the detected candidates and confirmed the displayed values matched.
+- Before/after snapshots confirmed Process PATH, User PATH, and Machine PATH remained unchanged after the application scan.
+- The user explicitly accepted M2 and authorized closing the milestone on 2026-11-28.
+- M2 is closed. Its bounded-detection limitations remain documented; the missing NVM_HOME/NVM_SYMLINK paths are environmental diagnostics, not a reason to claim exhaustive Node discovery.
