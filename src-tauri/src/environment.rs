@@ -588,7 +588,7 @@ fn normalize_version(version: &str) -> Option<String> {
 }
 
 fn compare_versions(left: &str, right: &str) -> Option<std::cmp::Ordering> {
-    fn parts(value: &str) -> Option<(Vec<u64>, Option<&str>)> {
+    fn parts(value: &str) -> Option<(Vec<u64>, Option<String>)> {
         let mut numbers = Vec::new();
         let mut suffix_index = None;
         for (index, component) in value.split('.').enumerate() {
@@ -598,18 +598,25 @@ fn compare_versions(left: &str, right: &str) -> Option<std::cmp::Ordering> {
             }
             numbers.push(component.parse::<u64>().ok()?);
         }
-        if numbers.is_empty() { return None; }
+        if numbers.is_empty() {
+            return None;
+        }
         let suffix = suffix_index.map(|index| value.split('.').skip(index).collect::<Vec<_>>().join("."));
-        Some((numbers, suffix.map(|value| Box::leak(value.into_boxed_str()) as &str)))
+        Some((numbers, suffix))
     }
+
     let (left_numbers, left_suffix) = parts(left)?;
     let (right_numbers, right_suffix) = parts(right)?;
-    if left_suffix != right_suffix { return None; }
+    if left_suffix != right_suffix {
+        return None;
+    }
     let width = left_numbers.len().max(right_numbers.len());
     for index in 0..width {
         let ordering = left_numbers.get(index).copied().unwrap_or(0)
             .cmp(&right_numbers.get(index).copied().unwrap_or(0));
-        if ordering != std::cmp::Ordering::Equal { return Some(ordering); }
+        if ordering != std::cmp::Ordering::Equal {
+            return Some(ordering);
+        }
     }
     Some(std::cmp::Ordering::Equal)
 }
