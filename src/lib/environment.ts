@@ -68,6 +68,21 @@ export function getDetectionStatusLabel(status: DetectionStatus): string {
   }
 }
 
+export function getToolEcosystemLabel(ecosystem: ToolEcosystem): string {
+  switch (ecosystem) {
+    case "node":
+      return "Node.js";
+    case "php":
+      return "PHP";
+    case "java":
+      return "Java";
+    case "rust":
+      return "Rust";
+    case "git":
+      return "Git";
+  }
+}
+
 export function getToolCategoryLabel(category: ToolCategory): string {
   switch (category) {
     case "runtime":
