@@ -12,12 +12,16 @@ const baseSnapshot: EnvironmentInventorySnapshot = {
     {
       tool: "node",
       label: "Node.js",
+      category: "runtime",
+      ecosystem: "node",
       status: "detected",
       installations: [
         {
           executablePath: "C:/Tools/node.exe",
           artifactPath: null,
           version: "22.23.4",
+          normalizedVersion: "22.23.4",
+          sources: ["processPath"],
         },
       ],
       incomplete: false,
@@ -26,6 +30,8 @@ const baseSnapshot: EnvironmentInventorySnapshot = {
     {
       tool: "php",
       label: "PHP",
+      category: "runtime",
+      ecosystem: "php",
       status: "notFound",
       installations: [],
       incomplete: false,
@@ -34,17 +40,23 @@ const baseSnapshot: EnvironmentInventorySnapshot = {
     {
       tool: "java",
       label: "Java",
+      category: "runtime",
+      ecosystem: "java",
       status: "ambiguous",
       installations: [
         {
           executablePath: "C:/Java/jdk-21/bin/java.exe",
           artifactPath: null,
           version: "21.0.2",
+          normalizedVersion: "21.0.2",
+          sources: ["programFilesJava"],
         },
         {
           executablePath: "C:/Java/jdk-17/bin/java.exe",
           artifactPath: null,
           version: "17.0.12",
+          normalizedVersion: "17.0.12",
+          sources: ["javaHome"],
         },
       ],
       incomplete: false,
@@ -53,6 +65,8 @@ const baseSnapshot: EnvironmentInventorySnapshot = {
     {
       tool: "git",
       label: "Git",
+      category: "developmentTool",
+      ecosystem: "git",
       status: "inspectionError",
       installations: [
         { executablePath: "C:/Program Files/Git/cmd/git.exe", artifactPath: null, version: null },
@@ -75,6 +89,10 @@ describe("environment inventory presentation", () => {
     );
 
     expect(markup).toContain("22.23.4");
+    expect(markup).toContain("Runtime");
+    expect(markup).toContain("Development tool");
+    expect(markup).toContain("Detected via: Process PATH");
+    expect(markup).toContain("Program Files · Java");
     expect(markup).toContain("Not found in approved locations");
     expect(markup).toContain("Multiple installations");
     expect(markup).toContain("Inspection incomplete");
