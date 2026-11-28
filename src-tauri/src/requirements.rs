@@ -349,3 +349,36 @@ fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
         .map(|value| value.as_secs()).unwrap_or_default()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_supported_short_versions_without_guessing_aliases() {
+        assert_eq!(normalized_version("22").unwrap().major, 22);
+        assert_eq!(normalized_version("8.3").unwrap().minor, 3);
+        assert!(normalized_version("lts/*").is_none());
+    }
+
+    #[test]
+    fn unsupported_node_aliases_remain_unknown() {
+        let (interpretation, status, _) = static_constraint("lts/*", "Node.js");
+        assert_eq!(status, "unknown");
+        assert_eq!(interpretation, "Unsupported constraint syntax");
+    }
+
+    #[test]
+    fn supported_semver_ranges_are_parsed_without_evaluation() {
+        assert!(semver::VersionReq::parse("^20.0.0").is_ok());
+        assert!(semver::VersionReq::parse(">=18.0.0, <22.0.0").is_ok());
+        assert!(semver::VersionReq::parse("latest").is_err());
+    }
+
+    #[test]
+    fn metadata_limits_match_the_accepted_contract() {
+        assert_eq!(MAX_FILE_BYTES, 1024 * 1024);
+        assert_eq!(MAX_TOTAL_BYTES, 4 * 1024 * 1024);
+        assert_eq!(MAX_FINDINGS, 32);
+    }
+}
