@@ -202,7 +202,7 @@ fn read_user_path() -> Result<(String, u32), String> {
     let value = key.get_raw_value("Path").map_err(|error| format!("Could not read User PATH: {error}"))?;
     let text = String::from_utf16(&value.bytes.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect::<Vec<_>>())
         .map_err(|_| "User PATH contains invalid UTF-16.".to_string())?;
-    Ok((text.trim_end_matches('\0').into(), value.vtype))
+    Ok((text.trim_end_matches('\0').into(), value.vtype.0))
 }
 
 #[cfg(windows)]
@@ -212,7 +212,7 @@ fn write_user_path(value: &str, registry_type: u32) -> Result<(), String> {
         .map_err(|error| format!("Could not open current-user environment registry key: {error}"))?;
     let mut bytes = Vec::new();
     for unit in value.encode_utf16().chain(Some(0)) { bytes.extend_from_slice(&unit.to_le_bytes()); }
-    key.set_raw_value("Path", &RegValue { bytes, vtype: winreg::enums::RegType::from(registry_type) })
+    key.set_raw_value("Path", &RegValue { bytes, vtype: winreg::enums::RegType(registry_type) })
         .map_err(|error| format!("Could not update User PATH: {error}"))
 }
 
