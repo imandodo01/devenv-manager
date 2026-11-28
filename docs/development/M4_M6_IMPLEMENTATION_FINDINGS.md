@@ -1,7 +1,7 @@
 # M4–M6 Implementation Findings Log
 
 - **Status:** Active — implementation phase
-- **Branch:** `feature/m4-runtime-switching` (M4 implementation); integration branch remains `feature/v1-design-finalization`
+- **Branch:** `feature/m5-environment-inspector` (M4 and M5 implementation sequence); integration branch remains `feature/v1-design-finalization`
 - **Verification policy:** Do not run formal tests until M4, M5, and M6 implementation batches are complete. Record findings here; resolve them in the adjustment pass after full verification.
 
 ## Decisions locked for this implementation
@@ -40,3 +40,11 @@ To be populated after the complete M4–M6 verification run. Do not mark finding
 - Added backend state/registry operations, Tauri command registration, and Runtime Switching UI.
 - No tests, build, lint, or manual Windows checks have been run by design; the verification phase is deferred until M4–M6 code preparation is complete.
 - Remaining M4 work includes reviewing state-write failure recovery, registry type conversion, environment-change notification behavior, and the exact Process-scope launch contract during the integrated adjustment pass.
+
+
+## M5 code preparation checkpoint
+
+- Added bounded root-only metadata reads for package.json, .nvmrc, .node-version, composer.json, Cargo.toml, rust-toolchain.toml, and pom.xml.
+- Added a native Windows folder picker via COM and a Requirements page.
+- Current status remains implementation-in-progress: compatibility comparison against installed M2/M3 versions and parser fixture coverage still need the integrated adjustment pass.
+- No build, lint, automated tests, or Windows manual checks have been run; these remain deferred until M4–M6 implementation is complete.
