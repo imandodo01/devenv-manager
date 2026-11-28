@@ -582,6 +582,13 @@ fn normalize_version(version: &str) -> Option<String> {
     let mut components = Vec::new();
     for component in version.split('.') {
         if component.is_empty() || !component.chars().all(|character| character.is_ascii_digit()) {
+            // Java 8 update versions such as 1.8.0_441 use an underscore
+            // component that this generic numeric-prefix normalizer cannot
+            // safely interpret. Preserve the raw version and leave the
+            // normalized representation unknown instead of truncating it.
+            if component.contains('_') {
+                return None;
+            }
             if components.is_empty()
                 && component
                     .split_once('-')
@@ -979,6 +986,8 @@ mod tests {
         assert_eq!(normalize_version("22.23.4"), Some("22.23.4".into()));
         assert_eq!(normalize_version("2.45.1.windows.1"), Some("2.45.1".into()));
         assert_eq!(normalize_version("25-ea"), Some("25-ea".into()));
+        assert_eq!(normalize_version("1.8.0_441"), None);
+        assert_eq!(normalize_version("1.8.0_431"), None);
         assert_eq!(normalize_version("unknown"), None);
     }
 
