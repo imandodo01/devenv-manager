@@ -1,13 +1,13 @@
 # DEM Roadmap
 
-**Status (2026-11-28):** M0–M2 are accepted. M2 was merged via PR #12; the user's final Windows verification confirmed executable/version comparisons and unchanged Process/User/Machine PATH values, followed by explicit acceptance on 2026-11-28. M3 implementation is now in progress on `feature/m3-runtime-information`.
+**Status (2026-11-28):** M0–M2 are accepted. M2 was merged via PR #12; the user's final Windows verification confirmed executable/version comparisons and unchanged Process/User/Machine PATH values, followed by explicit acceptance on 2026-11-28. M3 was accepted and fast-forwarded to `main` on 2026-11-28 without a pull request.
 
 | Milestone | Focus | Development | Verification | Acceptance |
 |---|---|---|---|---|
 | M0 | Foundation Setup | Completed | Windows build and foundation checks passed | Accepted — 2026-11-17 |
 | M1 | Application Shell | Completed | Automated checks and Windows verification passed | Accepted — 2026-11-17 |
 | M2 | Environment Inventory & Runtime Detection | Completed; merged via PR #12 | Frontend/Rust checks passed; Windows launch, visual inventory, executable/version comparison, and Process/User/Machine PATH equality verified | Accepted — 2026-11-28 |
-| M3 | Runtime Information & Installed-Version Inventory | Ready for Review | Rust/frontend checks and native Windows verification passed | Pending user acceptance |
+| M3 | Runtime Information & Installed-Version Inventory | Completed; fast-forwarded to main | Rust/frontend checks and native Windows verification passed | Accepted — 2026-11-28 |
 | M4 | Global Runtime Switching | Not started | Safety design and Windows verification plan required | Pending |
 | M5 | Requirement Inspector | Not started | Repository input and metadata support scope required | Pending |
 | M6 | Integration & UX Refinement | Not started | End-to-end regression plan pending | Pending |
