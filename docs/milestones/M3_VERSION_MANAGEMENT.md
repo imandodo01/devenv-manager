@@ -1,6 +1,6 @@
 # M3 — Runtime Information & Installed-Version Inventory
 
-**Development:** In Progress | **Verification:** Pending | **Acceptance:** Pending  
+**Development:** Ready for Review | **Verification:** Automated and Windows checks passed | **Acceptance:** Pending  
 **Issue:** [#6 — Runtime information and installed-version inventory](https://github.com/imandodo01/devenv-manager/issues/6)  
 **Branch:** `feature/m3-runtime-information`  
 **Dependency:** M2 accepted on 2026-11-28
@@ -54,7 +54,7 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - TypeScript types and Environment UI now show category, ecosystem, and human-readable provenance. The page explicitly describes local inventory and does not imply external catalog coverage.
 - Existing M2 discovery roots, executable validation, fixed version commands, status semantics, and read-only behavior remain the source of inventory truth.
 
-**Verification state:** The implementation and regression test are committed to `feature/m3-runtime-information`. Remote source review identified and fixed a Java legacy-version normalization defect: values such as `1.8.0_441` now remain raw-only (normalized version is unknown) rather than being truncated to `1.8`. Regression cases for `1.8.0_441` and `1.8.0_431` were added. These new M3 changes have **not** yet been executed locally; formatting, automated checks, and native Windows verification against the updated candidate commit remain pending. Do not treat M3 as accepted.
+**Verification state:** Candidate commit `0f757523296739c68ad346bbf1eb0aca19a5dbf6` was verified locally on Windows. Rust formatting check passed; Rust tests passed (20 passed, 0 failed, 2 ignored); Clippy passed with `-D warnings`. Frontend lint, typecheck, tests (8 passed), and build passed on the immediately preceding candidate; the subsequent commit changed only a Rust test assertion. The user launched the native Tauri application with `npm run tauri dev`, confirmed the Environment inventory UI and multiple installations, and reran Scan again. Process PATH, User PATH, and Machine PATH values shown before and after the application run were identical. The working tree was clean and `git diff --check` passed after reverting local formatter-only changes. M3 is ready for review, but remains pending explicit user acceptance and must not be treated as merged.
 
 ## Acceptance criteria
 
@@ -94,6 +94,17 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - Do not claim Windows behavior based only on static inspection or remote checks.
 
 ## Progress log
+
+### 2026-11-28 — Candidate verification
+- Verified candidate commit `0f757523296739c68ad346bbf1eb0aca19a5dbf6` on Windows.
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check`: passed.
+- `cargo test --manifest-path src-tauri/Cargo.toml`: 20 passed, 0 failed, 2 ignored.
+- `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings`: passed.
+- Frontend `npm run lint`, `npm run typecheck`, `npm test` (8 passed), and `npm run build` passed on the immediately preceding candidate; the later commit changed only a Rust test assertion.
+- `npm run tauri dev` launched the native Windows application successfully. Visual verification confirmed metadata, provenance, multiple installations, and local-only wording. Scan again completed and the inventory remained visible.
+- Process PATH, User PATH, and Machine PATH outputs before and after the application run were identical. This is manual before/after evidence, not a machine-generated snapshot comparison.
+- `git status --short --branch` showed a clean feature branch tracking origin; `git diff --check` passed. A local formatter-only diff was reviewed and reverted. The pre-sync stash remains preserved.
+- User-provided screenshots and terminal output are the evidence source; no M3 acceptance or PR/merge is implied.
 
 ### 2026-11-28 — Discovery, implementation, and review follow-up
 - Confirmed M2 already provides multiple installations, parsed version strings, and a UI that lists each installation.
