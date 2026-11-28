@@ -1,6 +1,6 @@
 # M4 — Process and User Runtime Switching
 
-**Status:** Design proposed; implementation not started | **Dependencies:** M2/M3 accepted; ADR-0004 accepted before implementation
+**Status:** Implementation in progress (code prepared for integrated verification) | **Dependencies:** M2/M3 accepted; ADR-0004 accepted
 
 ## Approved product scope
 
@@ -10,7 +10,7 @@
 
 ## Design authority
 
-See [ADR-0004 — Safe Process and User Runtime Switching](../architecture/ADR-0004-M4-RUNTIME-SWITCHING-SAFETY.md). It is Proposed and requires user review. No environment-changing implementation may begin until it is accepted.
+See [ADR-0004 — Safe Process and User Runtime Switching](../architecture/ADR-0004-M4-RUNTIME-SWITCHING-SAFETY.md). The decision is accepted and governs the implementation.
 
 ## Mandatory safety acceptance
 
@@ -29,3 +29,11 @@ See [ADR-0004 — Safe Process and User Runtime Switching](../architecture/ADR-0
 Cover preview accuracy, cancellation/no-op, duplicate entries, preservation/order, missing or corrupt ownership metadata, invalid/stale target, permission denial, write failure, partial application, verification mismatch, rollback conflict, and successful fresh-child-process verification.
 
 Real Windows User environment changes require a controlled test plan and explicit user confirmation before execution.
+
+
+## Implementation notes
+
+- Added a runtime switching backend module with Process preview/probe, User PATH preview/apply, ownership state, integrity checks, bounded audit history, and conflict-safe rollback.
+- Added the Runtime Switching page and registered the Tauri commands.
+- Process scope currently exposes a fixed-argument runtime probe with a constructed child-process PATH; the application does not yet provide a general-purpose child-process launcher.
+- Build, lint, automated tests, and Windows behavior verification are intentionally deferred until M4–M6 implementation batches are complete.
