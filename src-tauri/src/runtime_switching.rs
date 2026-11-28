@@ -148,7 +148,31 @@ fn replace_file(_source: &Path, _destination: &Path) -> Result<(), String> {
     Err("Runtime switching is supported only on Windows.".into())
 }
 
-fn normalized_entry(value: &str) -> String {
+
+#[cfg(windows)]
+fn notify_environment_change() {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SendMessageTimeoutW, HWND_BROADCAST, LPARAM, SMTO_ABORTIFHUNG, WM_SETTINGCHANGE, WPARAM,
+    };
+    let setting: Vec<u16> = std::ffi::OsStr::new("Environment").encode_wide().chain(Some(0)).collect();
+    let mut result = 0usize;
+    unsafe {
+        let _ = SendMessageTimeoutW(
+            HWND_BROADCAST,
+            WM_SETTINGCHANGE,
+            WPARAM(0),
+            LPARAM(setting.as_ptr() as isize),
+            SMTO_ABORTIFHUNG,
+            5000,
+            &mut result,
+        );
+    }
+}
+
+#[cfg(not(windows))]
+fn notify_environment_change() {}
+\nfn normalized_entry(value: &str) -> String {
     value.trim().trim_matches('"').trim_end_matches(['\\', '/']).to_lowercase()
 }
 
