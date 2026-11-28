@@ -12,22 +12,16 @@ export const navigationItems = [
     description: "Installed tools, runtimes, versions, and executable locations.",
   },
   {
-    id: "repositories",
-    label: "Repositories",
-    shortLabel: "RE",
-    description: "A local catalog of projects and their setup status.",
+    id: "runtime",
+    label: "Runtime switching",
+    shortLabel: "RT",
+    description: "Select runtimes for DEM-launched processes or future user processes.",
   },
   {
     id: "requirements",
     label: "Requirements",
     shortLabel: "RQ",
-    description: "Project requirements compared with local capabilities.",
-  },
-  {
-    id: "worklist",
-    label: "Worklist",
-    shortLabel: "WL",
-    description: "A user-managed list of planned and pending setup work.",
+    description: "Project runtime requirements compared with local capabilities.",
   },
 ] as const;
 
