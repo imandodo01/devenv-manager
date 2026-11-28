@@ -18,5 +18,5 @@
 - **Consequences:** No automatic disk discovery, repository registration/lifecycle catalog, or task/worklist capability in v1.
 
 ## ADR-0004 — Safe Process and User Runtime Switching
-- **Status:** Proposed — see [full ADR](ADR-0004-M4-RUNTIME-SWITCHING-SAFETY.md)
-- **Decision proposal:** Process and User scopes only; Machine excluded. Preview, explicit confirmation, PATH ownership, verification, rollback, and audit behavior require product-owner acceptance before implementation.
+- **Status:** Accepted
+- **Decision:** Process and User scopes only; Machine excluded. Preview and explicit confirmation are mandatory for User writes. DEM-owned PATH entries are tracked in an integrity-checked record under `%LOCALAPPDATA%`; audit is capped at 20 operations; rollback refuses to overwrite external changes. See [full ADR](ADR-0004-M4-RUNTIME-SWITCHING-SAFETY.md).
