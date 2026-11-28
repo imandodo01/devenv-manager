@@ -598,8 +598,12 @@ name = "devenv-manager"
 version = "0.1.0"
 dependencies = [
  "serde",
+ "serde_json",
+ "sha2 0.10.9",
  "tauri",
  "tauri-build",
+ "winreg",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
