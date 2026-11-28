@@ -30,6 +30,24 @@ pub enum ToolId {
 }
 
 impl ToolId {
+    fn category(self) -> ToolCategory {
+        match self {
+            Self::Node | Self::Php | Self::Java => ToolCategory::Runtime,
+            Self::Rustc | Self::Cargo => ToolCategory::Toolchain,
+            Self::Git | Self::Composer => ToolCategory::DevelopmentTool,
+        }
+    }
+
+    fn ecosystem(self) -> ToolEcosystem {
+        match self {
+            Self::Node => ToolEcosystem::Node,
+            Self::Php | Self::Composer => ToolEcosystem::Php,
+            Self::Java => ToolEcosystem::Java,
+            Self::Rustc | Self::Cargo => ToolEcosystem::Rust,
+            Self::Git => ToolEcosystem::Git,
+        }
+    }
+
     fn executable_name(self) -> &'static str {
         match self {
             Self::Node => "node.exe",
@@ -65,12 +83,29 @@ impl ToolId {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ToolCategory { Runtime, Toolchain, DevelopmentTool }
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ToolEcosystem { Node, Php, Java, Rust, Git }
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DetectionSource {
+    ProcessPath, NvmHome, NvmSymlink, PhpHome, JavaHome, CargoHome, UserCargoBin,
+    ProgramFilesNode, ProgramFilesPhp, ProgramFilesGit, ProgramFilesJava, ProgramDataComposer,
+}
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Installation {
     pub executable_path: String,
     pub artifact_path: Option<String>,
     pub version: Option<String>,
+    pub normalized_version: Option<String>,
+    pub sources: Vec<DetectionSource>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -78,6 +113,8 @@ pub struct Installation {
 pub struct ToolResult {
     pub tool: ToolId,
     pub label: &'static str,
+    pub category: ToolCategory,
+    pub ecosystem: ToolEcosystem,
     pub status: &'static str,
     pub installations: Vec<Installation>,
     pub incomplete: bool,
@@ -95,6 +132,7 @@ pub struct InventorySnapshot {
 struct Candidate {
     executable: PathBuf,
     artifact: Option<PathBuf>,
+    sources: Vec<DetectionSource>,
 }
 
 #[derive(Default)]
@@ -112,7 +150,7 @@ impl Discovery {
         }
     }
 
-    fn add(&mut self, tool: ToolId, executable: PathBuf, artifact: Option<PathBuf>) {
+    fn add(&mut self, tool: ToolId, executable: PathBuf, artifact: Option<PathBuf>, source: DetectionSource) {
         let canonical = match executable.canonicalize() {
             Ok(path) => path,
             Err(error) if error.kind() == ErrorKind::NotFound => return,
@@ -132,12 +170,10 @@ impl Discovery {
         let canonical_artifact = artifact
             .and_then(|path| path.canonicalize().ok())
             .filter(|path| path.is_file());
-        let duplicate = self.candidates.get(&tool).is_some_and(|candidates| {
-            candidates
-                .iter()
-                .any(|item| item.executable == canonical && item.artifact == canonical_artifact)
-        });
-        if duplicate {
+        if let Some(existing) = self.candidates.get_mut(&tool).and_then(|candidates| {
+            candidates.iter_mut().find(|item| item.executable == canonical && item.artifact == canonical_artifact)
+        }) {
+            if !existing.sources.contains(&source) { existing.sources.push(source); existing.sources.sort(); }
             return;
         }
         let at_limit = self
@@ -152,10 +188,7 @@ impl Discovery {
             return;
         }
         let candidates = self.candidates.entry(tool).or_default();
-        candidates.push(Candidate {
-            executable: canonical,
-            artifact: canonical_artifact,
-        });
+        candidates.push(Candidate { executable: canonical, artifact: canonical_artifact, sources: vec![source] });
         candidates.sort_by(|left, right| {
             left.executable
                 .cmp(&right.executable)
@@ -245,10 +278,10 @@ fn add_path_candidates(discovery: &mut Discovery) {
             ToolId::Cargo,
             ToolId::Git,
         ] {
-            discovery.add(tool, directory.join(tool.executable_name()), None);
+            discovery.add(tool, directory.join(tool.executable_name()), None, DetectionSource::ProcessPath);
         }
         let composer = directory.join("composer.phar");
-        discovery.add(ToolId::Composer, composer, None);
+        discovery.add(ToolId::Composer, composer, None, DetectionSource::ProcessPath);
     }
     if path_entries.len() > MAX_PATH_ENTRIES {
         for tool in [
@@ -273,9 +306,10 @@ fn add_manager_root(
     tool: ToolId,
     root: &Path,
     nested_version_directories: bool,
+    source_id: DetectionSource,
 ) {
     if !nested_version_directories {
-        discovery.add(tool, root.join(tool.executable_name()), None);
+        discovery.add(tool, root.join(tool.executable_name()), None, source_id);
         return;
     }
 
@@ -305,7 +339,7 @@ fn add_manager_root(
             continue;
         };
         if file_type.is_dir() {
-            discovery.add(tool, entry.path().join(tool.executable_name()), None);
+            discovery.add(tool, entry.path().join(tool.executable_name()), None, source_id);
         }
     }
     if entries.len() > MAX_CHILD_DIRECTORIES {
@@ -322,10 +356,11 @@ fn add_configured_root(
     source: &str,
     root: &Path,
     nested_version_directories: bool,
+    source_id: DetectionSource,
 ) {
     match fs::metadata(root) {
         Ok(metadata) if metadata.is_dir() => {
-            add_manager_root(discovery, tool, root, nested_version_directories);
+            add_manager_root(discovery, tool, root, nested_version_directories, source_id);
         }
         Ok(_) => discovery.note(
             tool,
@@ -346,13 +381,13 @@ fn discover() -> Discovery {
     add_path_candidates(&mut result);
 
     if let Some(root) = env_path("NVM_HOME") {
-        add_configured_root(&mut result, ToolId::Node, "NVM_HOME", &root, true);
+        add_configured_root(&mut result, ToolId::Node, "NVM_HOME", &root, true, DetectionSource::NvmHome);
     }
     if let Some(root) = env_path("NVM_SYMLINK") {
-        add_configured_root(&mut result, ToolId::Node, "NVM_SYMLINK", &root, false);
+        add_configured_root(&mut result, ToolId::Node, "NVM_SYMLINK", &root, false, DetectionSource::NvmSymlink);
     }
     if let Some(root) = env_path("PHP_HOME") {
-        add_configured_root(&mut result, ToolId::Php, "PHP_HOME", &root, false);
+        add_configured_root(&mut result, ToolId::Php, "PHP_HOME", &root, false, DetectionSource::PhpHome);
     }
     if let Some(root) = env_path("JAVA_HOME") {
         add_configured_root(
@@ -361,6 +396,7 @@ fn discover() -> Discovery {
             "JAVA_HOME",
             &root.join("bin"),
             false,
+            DetectionSource::JavaHome,
         );
     }
     if let Some(root) = env_path("CARGO_HOME") {
@@ -370,6 +406,7 @@ fn discover() -> Discovery {
             "CARGO_HOME",
             &root.join("bin"),
             false,
+            DetectionSource::CargoHome,
         );
         add_configured_root(
             &mut result,
@@ -377,11 +414,12 @@ fn discover() -> Discovery {
             "CARGO_HOME",
             &root.join("bin"),
             false,
+            DetectionSource::CargoHome,
         );
     }
     if let Some(root) = env_path("USERPROFILE").map(|path| path.join(".cargo").join("bin")) {
-        add_manager_root(&mut result, ToolId::Rustc, &root, false);
-        add_manager_root(&mut result, ToolId::Cargo, &root, false);
+        add_manager_root(&mut result, ToolId::Rustc, &root, false, DetectionSource::UserCargoBin);
+        add_manager_root(&mut result, ToolId::Cargo, &root, false, DetectionSource::UserCargoBin);
     }
 
     if let Some(program_files) = env_path("ProgramFiles") {
@@ -390,13 +428,15 @@ fn discover() -> Discovery {
             ToolId::Node,
             &program_files.join("nodejs"),
             false,
+            DetectionSource::ProgramFilesNode,
         );
-        add_manager_root(&mut result, ToolId::Php, &program_files.join("PHP"), false);
+        add_manager_root(&mut result, ToolId::Php, &program_files.join("PHP"), false, DetectionSource::ProgramFilesPhp);
         add_manager_root(
             &mut result,
             ToolId::Git,
             &program_files.join("Git").join("cmd"),
             false,
+            DetectionSource::ProgramFilesGit,
         );
 
         let java_root = program_files.join("Java");
@@ -417,6 +457,7 @@ fn discover() -> Discovery {
                             ToolId::Java,
                             &entry.path().join("bin"),
                             false,
+                            DetectionSource::ProgramFilesJava,
                         ),
                         Ok(_) => {}
                         Err(_) => result.note(
@@ -442,7 +483,7 @@ fn discover() -> Discovery {
             .join("ComposerSetup")
             .join("bin")
             .join("composer.phar");
-        result.add(ToolId::Composer, composer, None);
+        result.add(ToolId::Composer, composer, None, DetectionSource::ProgramDataComposer);
     }
 
     result
@@ -535,6 +576,42 @@ fn parse_version_token(value: &str) -> Option<String> {
         });
 
     valid.then(|| candidate.to_string())
+}
+
+fn normalize_version(version: &str) -> Option<String> {
+    let mut components = Vec::new();
+    for component in version.split('.') {
+        if component.is_empty() || !component.chars().all(|character| character.is_ascii_digit()) { break; }
+        components.push(component.parse::<u64>().ok()?.to_string());
+    }
+    (!components.is_empty()).then(|| components.join("."))
+}
+
+fn compare_versions(left: &str, right: &str) -> Option<std::cmp::Ordering> {
+    fn parts(value: &str) -> Option<(Vec<u64>, Option<&str>)> {
+        let mut numbers = Vec::new();
+        let mut suffix_index = None;
+        for (index, component) in value.split('.').enumerate() {
+            if component.is_empty() || !component.chars().all(|character| character.is_ascii_digit()) {
+                suffix_index = Some(index);
+                break;
+            }
+            numbers.push(component.parse::<u64>().ok()?);
+        }
+        if numbers.is_empty() { return None; }
+        let suffix = suffix_index.map(|index| value.split('.').skip(index).collect::<Vec<_>>().join("."));
+        Some((numbers, suffix.map(|value| Box::leak(value.into_boxed_str()) as &str)))
+    }
+    let (left_numbers, left_suffix) = parts(left)?;
+    let (right_numbers, right_suffix) = parts(right)?;
+    if left_suffix != right_suffix { return None; }
+    let width = left_numbers.len().max(right_numbers.len());
+    for index in 0..width {
+        let ordering = left_numbers.get(index).copied().unwrap_or(0)
+            .cmp(&right_numbers.get(index).copied().unwrap_or(0));
+        if ordering != std::cmp::Ordering::Equal { return Some(ordering); }
+    }
+    Some(std::cmp::Ordering::Equal)
 }
 
 fn parse_version(tool: ToolId, output: &str) -> Option<String> {
@@ -638,7 +715,9 @@ fn inspect_candidate(
                 .as_ref()
                 .map(|path| path.to_string_lossy().into_owned())
         },
+        normalized_version: normalize_version(&version),
         version: Some(version),
+        sources: candidate.sources.clone(),
     })
 }
 
@@ -677,6 +756,8 @@ fn inspect_tool(
             tool,
             label: tool.label(),
             status: detection_status(0, 0, incomplete),
+            category: tool.category(),
+            ecosystem: tool.ecosystem(),
             installations: Vec::new(),
             incomplete,
             notes,
@@ -711,6 +792,8 @@ fn inspect_tool(
             tool,
             label: tool.label(),
             status: detection_status(candidates.len(), 0, true),
+            category: tool.category(),
+            ecosystem: tool.ecosystem(),
             installations,
             incomplete: true,
             notes,
@@ -745,7 +828,9 @@ fn inspect_tool(
                     } else {
                         None
                     },
+                    normalized_version: None,
                     version: None,
+                    sources: candidate.sources.clone(),
                 });
             }
         }
@@ -766,6 +851,8 @@ fn inspect_tool(
         tool,
         label: tool.label(),
         status,
+        category: tool.category(),
+        ecosystem: tool.ecosystem(),
         installations,
         incomplete: incomplete || !notes.is_empty(),
         notes,
@@ -852,6 +939,22 @@ mod tests {
             parse_version(ToolId::Composer, "Composer version 2.9.1 2025-11-04"),
             Some("2.9.1".into())
         );
+    }
+
+    #[test]
+    fn normalizes_numeric_version_prefixes_without_inventing_suffix_semantics() {
+        assert_eq!(normalize_version("22.23.4"), Some("22.23.4".into()));
+        assert_eq!(normalize_version("2.45.1.windows.1"), Some("2.45.1".into()));
+        assert_eq!(normalize_version("25-ea"), Some("25-ea".into()));
+        assert_eq!(normalize_version("unknown"), None);
+    }
+
+    #[test]
+    fn compares_numeric_versions_only_when_suffixes_match() {
+        assert_eq!(compare_versions("8.10.0", "8.9.9"), Some(std::cmp::Ordering::Greater));
+        assert_eq!(compare_versions("2.45.1.windows.1", "2.44.0.windows.1"), Some(std::cmp::Ordering::Greater));
+        assert_eq!(compare_versions("25-ea", "25"), None);
+        assert_eq!(compare_versions("2.45.1.windows.1", "2.45.1"), None);
     }
 
     #[test]
@@ -942,7 +1045,7 @@ mod tests {
             std::env::temp_dir().join(format!("dem-missing-node-{}.exe", std::process::id()));
         let mut discovery = Discovery::default();
 
-        discovery.add(ToolId::Node, missing, None);
+        discovery.add(ToolId::Node, missing, None, DetectionSource::ProcessPath);
 
         assert!(!discovery.candidates.contains_key(&ToolId::Node));
         assert!(!discovery.notes.contains_key(&ToolId::Node));
@@ -953,7 +1056,7 @@ mod tests {
         let missing = std::env::temp_dir().join(format!("dem-missing-root-{}", std::process::id()));
         let mut discovery = Discovery::default();
 
-        add_configured_root(&mut discovery, ToolId::Node, "NVM_HOME", &missing, false);
+        add_configured_root(&mut discovery, ToolId::Node, "NVM_HOME", &missing, false, DetectionSource::NvmHome);
 
         assert!(!discovery.candidates.contains_key(&ToolId::Node));
         assert_eq!(
@@ -972,7 +1075,7 @@ mod tests {
             .expect("create version fixture");
 
         let mut discovery = Discovery::default();
-        add_manager_root(&mut discovery, ToolId::Node, &root, true);
+        add_manager_root(&mut discovery, ToolId::Node, &root, true, DetectionSource::NvmHome);
 
         let candidates = discovery.candidates.get(&ToolId::Node).unwrap();
         assert_eq!(candidates.len(), 1);
@@ -998,8 +1101,8 @@ mod tests {
         fs::write(&second, b"second fixture").expect("create second fixture");
 
         let mut discovery = Discovery::default();
-        discovery.add(ToolId::Node, second, None);
-        discovery.add(ToolId::Node, first.clone(), None);
+        discovery.add(ToolId::Node, second, None, DetectionSource::ProcessPath);
+        discovery.add(ToolId::Node, first.clone(), None, DetectionSource::NvmHome);
 
         let candidates = discovery.candidates.get(&ToolId::Node).unwrap();
         assert_eq!(candidates.len(), 2);
@@ -1017,13 +1120,12 @@ mod tests {
         fs::write(&executable, b"test fixture").expect("create fixture");
 
         let mut discovery = Discovery::default();
-        discovery.add(ToolId::Node, executable.clone(), None);
-        discovery.add(ToolId::Node, executable.clone(), None);
+        discovery.add(ToolId::Node, executable.clone(), None, DetectionSource::ProcessPath);
+        discovery.add(ToolId::Node, executable.clone(), None, DetectionSource::NvmHome);
 
-        assert_eq!(
-            discovery.candidates.get(&ToolId::Node).map(Vec::len),
-            Some(1)
-        );
+        let candidates = discovery.candidates.get(&ToolId::Node).unwrap();
+        assert_eq!(candidates.len(), 1);
+        assert_eq!(candidates[0].sources, vec![DetectionSource::NvmHome, DetectionSource::ProcessPath]);
         let _ = fs::remove_file(executable);
         let _ = fs::remove_dir(directory);
     }
@@ -1037,7 +1139,7 @@ mod tests {
         fs::write(&executable, b"test fixture").expect("create fixture");
 
         let mut discovery = Discovery::default();
-        discovery.add(ToolId::Node, executable.clone(), None);
+        discovery.add(ToolId::Node, executable.clone(), None, DetectionSource::ProcessPath);
 
         assert!(!discovery.candidates.contains_key(&ToolId::Node));
         assert!(!discovery.notes.get(&ToolId::Node).unwrap().is_empty());
