@@ -1,5 +1,6 @@
 mod environment;
 mod runtime_switching;
+mod requirements;
 
 #[tauri::command]
 async fn get_environment_inventory() -> Result<environment::InventorySnapshot, String> {
@@ -17,6 +18,8 @@ pub fn run() {
             runtime_switching::apply_user_runtime_switch,
             runtime_switching::rollback_user_runtime_switch,
             runtime_switching::launch_runtime_probe,
+            requirements::inspect_project_requirements,
+            requirements::pick_project_folder,
         ])
         .run(tauri::generate_context!())
         .expect("failed to run DevEnv Manager");
