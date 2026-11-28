@@ -72,7 +72,7 @@ M0 established the native application foundation. Installer bundling remains dis
 
 ## Current milestone verification
 
-M3 source review identified and corrected a Java legacy-version normalization issue; regression tests are committed. The updated M3 candidate has not yet completed local automated or Windows verification. M2's accepted Windows evidence is recorded separately and does not substitute for M3 verification. See [M3 milestone status](docs/milestones/M3_VERSION_MANAGEMENT.md).
+M3 was accepted and fast-forwarded to `main` on 2026-11-28. Rust/frontend automated checks and native Windows verification passed; evidence and exact commands are recorded in [M3 milestone status](docs/milestones/M3_VERSION_MANAGEMENT.md). Java legacy versions such as `1.8.0_441` are preserved raw when safe normalization is not supported. See [M3 milestone status](docs/milestones/M3_VERSION_MANAGEMENT.md).
 
 ## Current capability boundary
 
