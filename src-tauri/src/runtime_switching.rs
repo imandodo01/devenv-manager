@@ -319,6 +319,11 @@ pub fn rollback_user_runtime_switch(confirmed: bool) -> Result<(), String> {
     if restored != operation.before_path || restored_type != operation.registry_type {
         return Err("Rollback read-back verification failed.".into());
     }
+    let managed_directory = Path::new(&operation.runtime.executable_path)
+        .parent().map(|path| path.to_string_lossy().into_owned());
+    if let Some(directory) = managed_directory {
+        state.ownership.payload.managed_entries.retain(|entry| normalized_entry(entry) != normalized_entry(&directory));
+    }
     state.last_user_operation = None;
     if let Some(record) = state.audit.last_mut() { record.rollback_result = Some("restored and verified".into()); }
     write_state(state)
