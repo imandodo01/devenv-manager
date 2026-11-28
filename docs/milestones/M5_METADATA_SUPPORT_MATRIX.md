@@ -1,6 +1,6 @@
 # M5 — v1 Metadata Support Matrix
 
-- **Status:** Proposed baseline for review; implementation not started
+- **Status:** Accepted v1 contract
 - **Input model:** User manually selects a project folder through a folder picker
 - **Related:** [Issue #8](https://github.com/imandodo01/devenv-manager/issues/8)
 
@@ -12,7 +12,7 @@ The inspector is read-only and bounded. It never executes project scripts, packa
 
 ## Proposed initial support matrix
 
-The matrix aligns to ecosystems already detected by M2/M3. It is a proposed v1 parser contract, not a claim that every field is implemented.
+The matrix aligns to ecosystems already detected by M2/M3. It is the accepted v1 parser contract.
 
 | Ecosystem | Metadata source | Requirement extracted | v1 handling |
 |---|---|---|---|
@@ -68,11 +68,17 @@ The matrix aligns to ecosystems already detected by M2/M3. It is a proposed v1 p
 - [ ] No project or machine files are modified.
 - [ ] Windows folder-picker and local verification steps are documented and accepted.
 
-## Open review items
+## Accepted implementation limits
 
-- Approve exact metadata fields and supported constraint subsets.
-- Set concrete per-file size and parser limits.
-- Confirm presentation when no recognized metadata exists.
-- Confirm whether inspection target history is retained (default proposal: no persistent registry; current selection only).
+- Maximum file size: 1 MiB per metadata file; larger files produce Unknown with a bounded-inspection reason.
+- Maximum total metadata bytes read per inspection: 4 MiB.
+- Maximum parsed findings: 32. Duplicate declarations are retained only up to this limit; excess findings produce an inspection-limit warning.
+- UTF-8 is mandatory. Invalid UTF-8 produces an explicit Unknown finding for that source.
+- XML parsing must disable external entities and DTD/network resolution. Only static literal/property values may be resolved; no expression evaluation.
+- No recognized metadata is presented as an explicit Empty state with guidance; it is not treated as a missing runtime.
+- Folder history is not persisted. The selected folder exists only in the current inspection result/UI state.
+- Supported range/constraint parsing is conservative. Any unsupported syntax is Unknown, never guessed.
 
-No M5 parser implementation should begin until the support matrix and remaining review items are accepted.
+## Acceptance
+
+The product owner accepted the metadata source matrix and these safe defaults on 2026-11-28. Implementation may proceed against this contract.
