@@ -43,6 +43,19 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - Registry discovery, whole-drive scanning, recursive search, or new unapproved detection roots.
 - Duplicating M2 discovery logic.
 
+## Implementation progress — 2026-11-28
+
+### First implementation slice committed to the feature branch
+
+- Rust inventory contract now includes typed tool category (`runtime`, `toolchain`, `developmentTool`) and ecosystem metadata.
+- Each installation carries sanitized source identifiers from the approved M2 discovery roots. If canonical-path deduplication finds the same installation through multiple roots, source identifiers are merged and sorted rather than creating duplicate entries.
+- The raw detected version remains authoritative and unchanged. An additional normalized numeric prefix is exposed only when it can be parsed without guessing; vendor suffixes remain in the raw value.
+- A conservative comparison helper is covered by Rust tests: it compares numeric components only when suffixes match, and returns unknown for differing suffixes or unrecognized formats. It is not used to imply a preferred/default installation.
+- TypeScript types and Environment UI now show category, ecosystem, and human-readable provenance. The page explicitly describes local inventory and does not imply external catalog coverage.
+- Existing M2 discovery roots, executable validation, fixed version commands, status semantics, and read-only behavior remain the source of inventory truth.
+
+**Verification state:** Source and test changes are committed to `feature/m3-runtime-information`. Automated checks, formatting, and native Windows behavior have not yet been run on the user's machine. Do not treat this slice as accepted until those checks and review are complete.
+
 ## Acceptance criteria
 
 - [ ] M2 detection contract is reused; no duplicate scanner or regression in status semantics.
