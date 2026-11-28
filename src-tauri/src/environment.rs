@@ -587,6 +587,7 @@ fn normalize_version(version: &str) -> Option<String> {
     (!components.is_empty()).then(|| components.join("."))
 }
 
+#[cfg(test)]
 fn compare_versions(left: &str, right: &str) -> Option<std::cmp::Ordering> {
     fn parts(value: &str) -> Option<(Vec<u64>, Option<String>)> {
         let mut numbers = Vec::new();
@@ -793,6 +794,8 @@ fn inspect_tool(
                         .into_owned(),
                 ),
                 version: None,
+                normalized_version: None,
+                sources: candidate.sources.clone(),
             })
             .collect();
         return ToolResult {
