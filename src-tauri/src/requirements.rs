@@ -335,8 +335,8 @@ fn compare_with_inventory(findings: &mut [RequirementFinding]) {
 
             if let Some((satisfied, _)) = requirement {
                 if versions.is_empty() {
-                    item.status = "missing".into();
-                    item.reason = Some("No compatible local installation was detected in the approved M2/M3 inventory.".into());
+                    item.status = if detected.is_some_and(|tool| tool.status == "notFound") { "missing" } else { "unknown" }.into();
+                    item.reason = Some("No trustworthy compatible local installation was detected in the approved M2/M3 inventory.".into());
                 } else if satisfied {
                     item.status = "satisfied".into();
                     item.reason = Some("At least one detected local installation satisfies this understood requirement.".into());
