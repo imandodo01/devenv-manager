@@ -1,7 +1,7 @@
 # M4–M6 Implementation Findings Log
 
 - **Status:** Active — implementation phase
-- **Branch:** `feature/m5-environment-inspector` (M4 and M5 implementation sequence); integration branch remains `feature/v1-design-finalization`
+- **Branch:** `feature/m6-v1-integration` (sequential M4–M6 implementation); integration branch remains `feature/v1-design-finalization`
 - **Verification policy:** Do not run formal tests until M4, M5, and M6 implementation batches are complete. Record findings here; resolve them in the adjustment pass after full verification.
 
 ## Decisions locked for this implementation
@@ -48,3 +48,12 @@ To be populated after the complete M4–M6 verification run. Do not mark finding
 - Added a native Windows folder picker via COM and a Requirements page.
 - Current status remains implementation-in-progress: compatibility comparison against installed M2/M3 versions and parser fixture coverage still need the integrated adjustment pass.
 - No build, lint, automated tests, or Windows manual checks have been run; these remain deferred until M4–M6 implementation is complete.
+
+
+## M6 integration checkpoint
+
+- Created the sequential `feature/m6-v1-integration` branch from the M5 implementation branch.
+- Updated Overview to describe the v1 workflows and explicit exclusions.
+- Removed the obsolete placeholder page containing deferred Repository Inventory and Worklist concepts.
+- Registered M4 and M5 commands and connected their pages through the existing application routes.
+- M4–M6 automated tests, frontend checks, Rust checks, and Windows end-to-end verification remain intentionally unrun until code preparation is complete.
