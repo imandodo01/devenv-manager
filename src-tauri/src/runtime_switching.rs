@@ -273,7 +273,7 @@ pub fn apply_user_runtime_switch(target: RuntimeTarget, confirmed: bool) -> Resu
         scope: "user".into(), change_summary: format!("Added {} managed PATH entry; retained unrelated entries.", preview.added_entries.len()),
         operation_result: "written".into(), verification_result: "registry read-back matched".into(), rollback_result: None,
     });
-    payload.audit.truncate(MAX_AUDIT_RECORDS);
+    if payload.audit.len() > MAX_AUDIT_RECORDS {\n        let excess = payload.audit.len() - MAX_AUDIT_RECORDS;\n        payload.audit.drain(0..excess);\n    }
     write_state(payload)?;
     Ok(preview)
 }
@@ -299,7 +299,7 @@ pub fn rollback_user_runtime_switch(confirmed: bool) -> Result<(), String> {
 
 #[tauri::command]
 pub fn launch_runtime_probe(target: RuntimeTarget) -> Result<String, String> {
-    use std::process::Command;
+    use std::{process::{Command, Stdio}, thread, time::{Duration, Instant}};
     let directory = runtime_directory(&target)?;
     let executable = Path::new(&target.executable_path);
     let mut command = Command::new(executable);
