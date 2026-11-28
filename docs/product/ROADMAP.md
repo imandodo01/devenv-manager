@@ -1,16 +1,16 @@
 # DEM Roadmap
 
-**Status (2026-11-19):** M0 and M1 accepted. M2 is merged to `main` and locally verified; final read-only environment comparison and explicit acceptance remain pending. M3 is next.
+**Status (2026-11-28):** M0 and M1 are accepted. M2 implementation is merged and its automated checks plus native Windows visual verification passed. M2 final read-only acceptance evidence and explicit sign-off remain pending. M3 is next.
 
-| Milestone | Focus | Exit outcome | Dependency |
-|---|---|---|---|
-| M0 | Foundation Setup | Tauri app runs/builds locally; React and Rust integrated; npm/Cargo checks available | User prepares/verifies |
-| M1 | Application Shell | Layout, navigation, dashboard, reusable UI foundation | M0 — Accepted |
-| M2 | Environment Inventory & Runtime Detection | Supported tools/runtimes shown with versions and locations | M0; M1 UI contracts — Implemented and merged; Windows verification partial; acceptance pending |
-| M3 | Runtime Information & Version Management | Runtime metadata and installed-version information | M2 detection model — Next |
-| M4 | Runtime Switching | Controlled global selection, permissions, verification, traceability | M2/M3; safety design |
-| M5 | Dependency & Configuration Inspector | Repository requirements compared with local capabilities | Inventory and repository model |
-| M6 | Integration & UX Refinement | Integrated behavior, errors, docs, final acceptance | M1–M5 as applicable |
+| Milestone | Focus                                             | Development                  | Verification                                                                                                                                                                      | Acceptance                                             |
+| --------- | ------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| M0        | Foundation Setup                                  | Completed                    | Windows build and foundation checks passed                                                                                                                                        | Accepted — 2026-11-17                                  |
+| M1        | Application Shell                                 | Completed                    | Automated checks and Windows verification passed                                                                                                                                  | Accepted — 2026-11-17                                  |
+| M2        | Environment Inventory & Runtime Detection         | Completed; merged via PR #12 | Frontend/Rust checks passed; native Windows launch and visual inventory review passed; independent executable/path comparison and Process/User/Machine PATH equality not recorded | Pending final read-only evidence and explicit sign-off |
+| M3        | Runtime Information & Installed-Version Inventory | Not started — next           | Test preparation needed                                                                                                                                                           | Pending                                                |
+| M4        | Global Runtime Switching                          | Not started                  | Safety design and Windows verification plan required                                                                                                                              | Pending                                                |
+| M5        | Requirement Inspector                             | Not started                  | Repository input and metadata support scope required                                                                                                                              | Pending                                                |
+| M6        | Integration & UX Refinement                       | Not started                  | End-to-end regression plan pending                                                                                                                                                | Pending                                                |
 
 ## Parallel preparation and test queue
 

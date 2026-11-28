@@ -2,7 +2,7 @@
 
 Windows desktop developer-environment information and management center.
 
-**Current milestone:** M3 — Runtime Information & Installed-Version Inventory. M0 and M1 are accepted; M2 is merged and locally verified with final read-only acceptance checks pending.
+**Current milestone:** M3 — Runtime Information & Installed-Version Inventory. M0 and M1 are accepted; M2 is implemented, merged, and locally exercised. Final M2 read-only acceptance evidence remains pending.
 
 ## Technology
 
@@ -68,11 +68,15 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -
 npm run tauri build
 ```
 
-M0 builds the native application executable. Installer bundling remains disabled until the project makes an explicit packaging, icon, and signing decision.
+M0 established the native application foundation. Installer bundling remains disabled until the project makes an explicit packaging, icon, and signing decision.
 
-## Scope boundaries
+## Current capability boundary
 
-M0 establishes the application foundation only. Runtime detection, PATH changes, runtime installation/switching, repository inventory, and project requirement inspection are out of scope.
+- M2 delivers bounded, read-only inventory for Node.js, PHP, Java, Rust (`rustc` and Cargo), Git, and Composer. Python is deferred.
+- M2 does not install, update, uninstall, or switch runtimes and does not modify Process, User, or Machine PATH/environment values.
+- Global runtime switching is planned for M4 and requires an approved safety design, preview, explicit approval, and post-change verification.
+- Repository inventory and project requirement inspection are not implemented yet. Repository input/discovery scope must be resolved before M5 implementation.
+- Detection is intentionally best-effort within approved bounded sources; a tool not found by the scan is not proof that it is absent from the computer.
 
 ## Documentation
 
@@ -87,4 +91,6 @@ M0 establishes the application foundation only. Runtime detection, PATH changes,
 - [Test strategy](docs/testing/TEST_STRATEGY.md)
 - [Local verification](docs/testing/LOCAL_VERIFICATION.md)
 - [M0 local verification](docs/testing/M0_LOCAL_VERIFICATION.md)
+- [M2 local verification](docs/testing/M2_LOCAL_VERIFICATION.md)
 - [Acceptance register](docs/testing/ACCEPTANCE_TESTS.md)
+- [Changelog](CHANGELOG.md)
