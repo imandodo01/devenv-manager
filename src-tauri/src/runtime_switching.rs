@@ -161,8 +161,8 @@ fn notify_environment_change() {
         let _ = SendMessageTimeoutW(
             HWND_BROADCAST,
             WM_SETTINGCHANGE,
-            WPARAM(0),
-            LPARAM(setting.as_ptr() as isize),
+            0,
+            setting.as_ptr() as isize,
             SMTO_ABORTIFHUNG,
             5000,
             &mut result,
@@ -172,7 +172,7 @@ fn notify_environment_change() {
 
 #[cfg(not(windows))]
 fn notify_environment_change() {}
-\nfn normalized_entry(value: &str) -> String {
+fn normalized_entry(value: &str) -> String {
     value.trim().trim_matches('"').trim_end_matches(['\\', '/']).to_lowercase()
 }
 
