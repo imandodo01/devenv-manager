@@ -153,7 +153,7 @@ fn replace_file(_source: &Path, _destination: &Path) -> Result<(), String> {
 fn notify_environment_change() {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        SendMessageTimeoutW, HWND_BROADCAST, LPARAM, SMTO_ABORTIFHUNG, WM_SETTINGCHANGE, WPARAM,
+        SendMessageTimeoutW, HWND_BROADCAST, SMTO_ABORTIFHUNG, WM_SETTINGCHANGE,
     };
     let setting: Vec<u16> = std::ffi::OsStr::new("Environment").encode_wide().chain(Some(0)).collect();
     let mut result = 0usize;
