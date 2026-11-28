@@ -19,15 +19,15 @@ DEM has completed its foundation, application shell, and M2 read-only environmen
 
 ## Milestone status
 
-| Milestone | Development | Verification | Acceptance |
-|---|---|---|---|
-| M0 — Foundation Setup | Completed | Passed | Accepted 2026-11-17 |
-| M1 — Application Shell | Completed | Passed | Accepted 2026-11-17 |
-| M2 — Environment Inventory | Merged to main via PR #12 | Automated checks passed; native Windows launch and visual verification passed; independent path/version and PATH before/after evidence not recorded | Pending final evidence and explicit sign-off |
-| M3 — Runtime Information | Not started | Test preparation needed | Pending |
-| M4 — Global Runtime Switching | Not started | Safety design required | Pending |
-| M5 — Requirement Inspector | Not started | Repository input and metadata matrix required | Pending |
-| M6 — Integration & UX | Not started | Final E2E plan pending | Pending |
+| Milestone                     | Development               | Verification                                                                                                                                        | Acceptance                                   |
+| ----------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| M0 — Foundation Setup         | Completed                 | Passed                                                                                                                                              | Accepted 2026-11-17                          |
+| M1 — Application Shell        | Completed                 | Passed                                                                                                                                              | Accepted 2026-11-17                          |
+| M2 — Environment Inventory    | Merged to main via PR #12 | Automated checks passed; native Windows launch and visual verification passed; independent path/version and PATH before/after evidence not recorded | Pending final evidence and explicit sign-off |
+| M3 — Runtime Information      | Not started               | Test preparation needed                                                                                                                             | Pending                                      |
+| M4 — Global Runtime Switching | Not started               | Safety design required                                                                                                                              | Pending                                      |
+| M5 — Requirement Inspector    | Not started               | Repository input and metadata matrix required                                                                                                       | Pending                                      |
+| M6 — Integration & UX         | Not started               | Final E2E plan pending                                                                                                                              | Pending                                      |
 
 ## M2 delivery record
 
@@ -37,17 +37,17 @@ DEM has completed its foundation, application shell, and M2 read-only environmen
 
 ### Verified on the user's Windows workstation
 
-| Check | Result |
-|---|---|
-| `npm run lint` | Passed |
-| `npm run typecheck` | Passed |
-| `npm test` | 8 passed across 3 files |
-| `npm run build` | Passed |
-| `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check` | Passed after follow-up formatting fix |
-| `cargo test --manifest-path src-tauri/Cargo.toml` | 17 passed, 0 failed, 2 ignored |
-| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings` | Passed |
-| `npm run tauri dev` | Native app launched |
-| Environment UI | Seven tool entries displayed; multiple installations retained; Scan again worked |
+| Check                                                                                           | Result                                                                           |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `npm run lint`                                                                                  | Passed                                                                           |
+| `npm run typecheck`                                                                             | Passed                                                                           |
+| `npm test`                                                                                      | 8 passed across 3 files                                                          |
+| `npm run build`                                                                                 | Passed                                                                           |
+| `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check`                               | Passed after follow-up formatting fix                                            |
+| `cargo test --manifest-path src-tauri/Cargo.toml`                                               | 17 passed, 0 failed, 2 ignored                                                   |
+| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings` | Passed                                                                           |
+| `npm run tauri dev`                                                                             | Native app launched                                                              |
+| Environment UI                                                                                  | Seven tool entries displayed; multiple installations retained; Scan again worked |
 
 ### Remaining M2 acceptance evidence
 
@@ -67,13 +67,13 @@ Observed Node.js diagnostic: configured `NVM_HOME` and `NVM_SYMLINK` roots did n
 
 ## Remaining milestones and effort forecast
 
-| Work | Baseline remaining effort | Main dependency/risk |
-|---|---:|---|
-| M2 closeout | 0.25–0.5 h | Independent comparison, PATH evidence, and sign-off |
-| M3 Runtime Information | 4–6 h | Consume stable M2 contract; metadata/provenance model |
-| M4 Runtime Switching | 6–8 h | Safety ADR for scope, elevation, preview, verification, rollback, audit |
-| M5 Requirement Inspector | 4–6 h | Approve repository input and metadata support matrix |
-| M6 Integration & UX | 3–5 h | M1–M5 accepted interfaces and end-to-end regression |
+| Work                     | Baseline remaining effort | Main dependency/risk                                                    |
+| ------------------------ | ------------------------: | ----------------------------------------------------------------------- |
+| M2 closeout              |                0.25–0.5 h | Independent comparison, PATH evidence, and sign-off                     |
+| M3 Runtime Information   |                     4–6 h | Consume stable M2 contract; metadata/provenance model                   |
+| M4 Runtime Switching     |                     6–8 h | Safety ADR for scope, elevation, preview, verification, rollback, audit |
+| M5 Requirement Inspector |                     4–6 h | Approve repository input and metadata support matrix                    |
+| M6 Integration & UX      |                     3–5 h | M1–M5 accepted interfaces and end-to-end regression                     |
 
 **Total current baseline:** approximately **17.25–25.5 focused hours**, excluding separately scoped Repository Inventory work, release packaging/signing, and substantial defects discovered later. These are planning ranges, not commitments.
 

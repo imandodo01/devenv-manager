@@ -2,15 +2,15 @@
 
 **Status (2026-11-28):** M0 and M1 are accepted. M2 implementation is merged and its automated checks plus native Windows visual verification passed. M2 final read-only acceptance evidence and explicit sign-off remain pending. M3 is next.
 
-| Milestone | Focus | Development | Verification | Acceptance |
-|---|---|---|---|---|
-| M0 | Foundation Setup | Completed | Windows build and foundation checks passed | Accepted — 2026-11-17 |
-| M1 | Application Shell | Completed | Automated checks and Windows verification passed | Accepted — 2026-11-17 |
-| M2 | Environment Inventory & Runtime Detection | Completed; merged via PR #12 | Frontend/Rust checks passed; native Windows launch and visual inventory review passed; independent executable/path comparison and Process/User/Machine PATH equality not recorded | Pending final read-only evidence and explicit sign-off |
-| M3 | Runtime Information & Installed-Version Inventory | Not started — next | Test preparation needed | Pending |
-| M4 | Global Runtime Switching | Not started | Safety design and Windows verification plan required | Pending |
-| M5 | Requirement Inspector | Not started | Repository input and metadata support scope required | Pending |
-| M6 | Integration & UX Refinement | Not started | End-to-end regression plan pending | Pending |
+| Milestone | Focus                                             | Development                  | Verification                                                                                                                                                                      | Acceptance                                             |
+| --------- | ------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| M0        | Foundation Setup                                  | Completed                    | Windows build and foundation checks passed                                                                                                                                        | Accepted — 2026-11-17                                  |
+| M1        | Application Shell                                 | Completed                    | Automated checks and Windows verification passed                                                                                                                                  | Accepted — 2026-11-17                                  |
+| M2        | Environment Inventory & Runtime Detection         | Completed; merged via PR #12 | Frontend/Rust checks passed; native Windows launch and visual inventory review passed; independent executable/path comparison and Process/User/Machine PATH equality not recorded | Pending final read-only evidence and explicit sign-off |
+| M3        | Runtime Information & Installed-Version Inventory | Not started — next           | Test preparation needed                                                                                                                                                           | Pending                                                |
+| M4        | Global Runtime Switching                          | Not started                  | Safety design and Windows verification plan required                                                                                                                              | Pending                                                |
+| M5        | Requirement Inspector                             | Not started                  | Repository input and metadata support scope required                                                                                                                              | Pending                                                |
+| M6        | Integration & UX Refinement                       | Not started                  | End-to-end regression plan pending                                                                                                                                                | Pending                                                |
 
 ## Parallel preparation and test queue
 
