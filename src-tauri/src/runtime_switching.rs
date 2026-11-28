@@ -316,3 +316,28 @@ pub fn launch_runtime_probe(target: RuntimeTarget) -> Result<String, String> {
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|value| value.as_secs()).unwrap_or_default()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn path_comparison_is_case_insensitive_and_trims_trailing_separators() {
+        assert_eq!(normalized_entry(r"C:\\Tools\\Node\\"), normalized_entry(r"c:\\tools\\node"));
+    }
+
+    #[test]
+    fn only_supported_runtime_executables_are_accepted() {
+        let target = RuntimeTarget {
+            tool: "composer".into(),
+            version: "2".into(),
+            executable_path: r"C:\\Tools\\composer.phar".into(),
+        };
+        assert!(runtime_directory(&target).is_err());
+    }
+
+    #[test]
+    fn audit_retention_limit_is_twenty() {
+        assert_eq!(MAX_AUDIT_RECORDS, 20);
+    }
+}
