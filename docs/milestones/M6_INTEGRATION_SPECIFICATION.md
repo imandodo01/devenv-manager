@@ -1,6 +1,6 @@
 # M6 — v1 Integration & UX Specification
 
-- **Status:** Proposed execution specification
+- **Status:** Accepted v1 integration contract
 - **Dependencies:** Accepted M1–M5 contracts and implementations
 - **Related:** [Issue #9](https://github.com/imandodo01/devenv-manager/issues/9)
 
