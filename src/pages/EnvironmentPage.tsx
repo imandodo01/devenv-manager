@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import StatusBadge from "../components/StatusBadge";
 import {
   getDetectionStatusLabel,
+  getDetectionSourceLabel,
+  getToolCategoryLabel,
   type EnvironmentInventorySnapshot,
   type EnvironmentToolResult,
 } from "../lib/environment";
@@ -22,7 +24,9 @@ function ToolCard({ tool }: { tool: EnvironmentToolResult }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-slate-100">{tool.label}</h3>
-          <p className="mt-1 text-xs text-slate-500">{tool.tool}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {tool.tool} · {getToolCategoryLabel(tool.category)} · {tool.ecosystem}
+          </p>
         </div>
         <StatusBadge tone={tone}>{getDetectionStatusLabel(tool.status)}</StatusBadge>
       </div>
@@ -37,9 +41,20 @@ function ToolCard({ tool }: { tool: EnvironmentToolResult }) {
               <p className="text-sm font-medium text-slate-200">
                 {installation.version ?? "Version unavailable"}
               </p>
+              {installation.normalizedVersion &&
+                installation.normalizedVersion !== installation.version && (
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Normalized version: {installation.normalizedVersion}
+                  </p>
+                )}
               {installation.executablePath && (
                 <p className="mt-1 break-all font-mono text-[11px] leading-5 text-slate-400">
                   {installation.executablePath}
+                </p>
+              )}
+              {installation.sources.length > 0 && (
+                <p className="mt-2 text-[11px] leading-5 text-sky-300">
+                  Detected via: {installation.sources.map(getDetectionSourceLabel).join(", ")}
                 </p>
               )}
               {installation.artifactPath && (
@@ -89,8 +104,9 @@ export function EnvironmentContent({
             Environment inventory
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-            Supported tools discovered from the current process PATH and approved
-            Windows locations. DEM does not change environment configuration.
+            Locally installed runtimes and development tools discovered from the
+            current process PATH and approved Windows locations. DEM does not
+            report external catalog availability or change environment configuration.
           </p>
         </div>
         <button
