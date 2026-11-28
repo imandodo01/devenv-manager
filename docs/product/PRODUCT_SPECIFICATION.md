@@ -1,6 +1,6 @@
 # DevEnv Manager — Product Specification
 
-**Status:** v1 scope baseline — detailed M4/M5 designs proposed for review | **Target:** Windows desktop | **Reviewed:** 2026-11-28
+**Status:** v1 scope baseline — M4/M5 design contracts accepted; implementation batch in progress | **Target:** Windows desktop | **Reviewed:** 2026-11-28
 
 ## Purpose
 
