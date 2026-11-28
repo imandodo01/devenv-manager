@@ -1,0 +1,233 @@
+use serde::Serialize;
+use std::{fs, path::{Path, PathBuf}};
+use quick_xml::{events::Event, Reader};
+
+const MAX_FILE_BYTES: u64 = 1024 * 1024;
+const MAX_TOTAL_BYTES: u64 = 4 * 1024 * 1024;
+const MAX_FINDINGS: usize = 32;
+const SOURCES: &[&str] = &[
+    "package.json", ".nvmrc", ".node-version", "composer.json",
+    "Cargo.toml", "rust-toolchain.toml", "pom.xml",
+];
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RequirementFinding {
+    pub ecosystem: String,
+    pub source_file: String,
+    pub field: String,
+    pub raw_value: Option<String>,
+    pub interpretation: String,
+    pub status: String,
+    pub reason: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RequirementsSnapshot {
+    pub selected_folder: String,
+    pub inspected_at: u64,
+    pub state: String,
+    pub findings: Vec<RequirementFinding>,
+    pub warnings: Vec<String>,
+}
+
+fn finding(ecosystem: &str, file: &str, field: &str, raw: Option<String>, interpretation: &str, status: &str, reason: Option<&str>) -> RequirementFinding {
+    RequirementFinding {
+        ecosystem: ecosystem.into(), source_file: file.into(), field: field.into(),
+        raw_value: raw, interpretation: interpretation.into(), status: status.into(),
+        reason: reason.map(str::to_string),
+    }
+}
+
+fn bounded_read(path: &Path, remaining: &mut u64) -> Result<String, String> {
+    let metadata = fs::symlink_metadata(path).map_err(|error| error.to_string())?;
+    if !metadata.file_type().is_file() { return Err("Source is not a regular file.".into()); }
+    if metadata.file_type().is_symlink() { return Err("Symbolic-link metadata sources are not followed.".into()); }
+    if metadata.len() > MAX_FILE_BYTES { return Err("Metadata file exceeds the 1 MiB limit.".into()); }
+    if metadata.len() > *remaining { return Err("Total metadata inspection limit of 4 MiB reached.".into()); }
+    *remaining -= metadata.len();
+    let bytes = fs::read(path).map_err(|error| error.to_string())?;
+    String::from_utf8(bytes).map_err(|_| "Metadata is not valid UTF-8.".into())
+}
+
+fn json_string(value: &serde_json::Value) -> Option<String> {
+    value.as_str().map(str::to_string)
+}
+
+fn static_constraint(raw: &str, ecosystem: &str) -> (String, String, Option<String>) {
+    let value = raw.trim();
+    if value.is_empty() { return ("Unknown".into(), "unknown".into(), Some("Constraint is empty.".into())); }
+    let unsupported = value.contains('*') || value.contains("||") || value.contains(" - ")
+        || value.contains("workspace:") || value.contains("file:") || value.contains("http:")
+        || value.contains("dev-") || value.contains("x") || value.contains("X");
+    if unsupported {
+        return ("Unsupported constraint syntax".into(), "unknown".into(), Some("Constraint is outside the conservative v1 parser subset.".into()));
+    }
+    let normalized = value.trim_start_matches(['^', '~', '=', '>', '<', ' ']).trim();
+    let version = normalized.split(',').next().unwrap_or(normalized).trim();
+    if semver::Version::parse(version).is_ok() {
+        return (format!("Version constraint: {value}"), "unknown".into(), Some(format!("{ecosystem} constraint requires comparison against detected versions during integration.")));
+    }
+    ("Unresolved requirement".into(), "unknown".into(), Some("Value is not a supported explicit semantic version.".into()))
+}
+
+fn push_limited(findings: &mut Vec<RequirementFinding>, item: RequirementFinding, warnings: &mut Vec<String>) {
+    if findings.len() < MAX_FINDINGS { findings.push(item); }
+    else if !warnings.iter().any(|warning| warning.contains("32 findings")) {
+        warnings.push("Maximum of 32 findings reached; additional declarations were omitted.".into());
+    }
+}
+
+fn parse_node_json(text: &str, findings: &mut Vec<RequirementFinding>, warnings: &mut Vec<String>) {
+    let value: serde_json::Value = match serde_json::from_str(text) {
+        Ok(value) => value,
+        Err(_) => { push_limited(findings, finding("node", "package.json", "engines.node", None, "Malformed JSON", "unknown", Some("package.json could not be parsed as JSON.")), warnings); return; }
+    };
+    if let Some(raw) = value.pointer("/engines/node").and_then(json_string) {
+        let (interpretation, status, reason) = static_constraint(&raw, "Node.js");
+        push_limited(findings, finding("node", "package.json", "engines.node", Some(raw), &interpretation, &status, reason.as_deref()), warnings);
+    }
+}
+
+fn parse_composer(text: &str, findings: &mut Vec<RequirementFinding>, warnings: &mut Vec<String>) {
+    let value: serde_json::Value = match serde_json::from_str(text) {
+        Ok(value) => value,
+        Err(_) => { push_limited(findings, finding("php", "composer.json", "require.php", None, "Malformed JSON", "unknown", Some("composer.json could not be parsed as JSON.")), warnings); return; }
+    };
+    if let Some(raw) = value.pointer("/require/php").and_then(json_string) {
+        let (interpretation, status, reason) = static_constraint(&raw, "Composer");
+        push_limited(findings, finding("php", "composer.json", "require.php", Some(raw), &interpretation, &status, reason.as_deref()), warnings);
+    }
+    if let Some(raw) = value.pointer("/config/platform/php").and_then(json_string) {
+        push_limited(findings, finding("php", "composer.json", "config.platform.php", Some(raw.clone()), &format!("Simulated Composer platform PHP version: {raw}"), "unknown", Some("Platform simulation is informational and is not the required PHP runtime.")), warnings);
+    }
+}
+
+fn parse_toml(text: &str, file: &str, findings: &mut Vec<RequirementFinding>, warnings: &mut Vec<String>) {
+    let value: toml::Value = match toml::from_str(text) {
+        Ok(value) => value,
+        Err(_) => { push_limited(findings, finding("rust", file, "package.rust-version/toolchain.channel", None, "Malformed TOML", "unknown", Some("Metadata could not be parsed as TOML.")), warnings); return; }
+    };
+    if file == "Cargo.toml" {
+        if let Some(raw) = value.get("package").and_then(|v| v.get("rust-version")).and_then(toml::Value::as_str) {
+            let status = if semver::Version::parse(raw).is_ok() { "unknown" } else { "unknown" };
+            push_limited(findings, finding("rust", file, "package.rust-version", Some(raw.into()), &format!("Declared Rust MSRV: {raw}"), status, Some("Local capability comparison is deferred to the integrated inspector.")), warnings);
+        }
+    } else if let Some(raw) = value.get("toolchain").and_then(|v| v.get("channel")).and_then(toml::Value::as_str) {
+        let explicit = semver::Version::parse(raw).is_ok() || matches!(raw, "stable" | "beta" | "nightly");
+        push_limited(findings, finding("rust", file, "toolchain.channel", Some(raw.into()), if explicit { "Explicit Rust toolchain channel" } else { "Unresolved Rust toolchain channel" }, "unknown", if explicit { Some("Channel is identified but not compared with local installations yet.") } else { Some("Floating or unsupported channel syntax is not resolved.") }), warnings);
+    }
+}
+
+fn parse_pom(text: &str, findings: &mut Vec<RequirementFinding>, warnings: &mut Vec<String>) {
+    if text.contains("<!DOCTYPE") || text.contains("<!ENTITY") || text.contains("<!doctype") || text.contains("<!entity") {
+        push_limited(findings, finding("java", "pom.xml", "maven.compiler.*", None, "Unsafe XML declaration rejected", "unknown", Some("DTD and entity declarations are not accepted.")), warnings);
+        return;
+    }
+    let mut reader = Reader::from_str(text);
+    reader.config_mut().trim_text(true);
+    let mut stack: Vec<String> = Vec::new();
+    let mut properties = std::collections::BTreeMap::<String, String>::new();
+    let mut compiler = std::collections::BTreeMap::<String, String>::new();
+    loop {
+        match reader.read_event() {
+            Ok(Event::Start(event)) => stack.push(String::from_utf8_lossy(event.name().as_ref()).to_string()),
+            Ok(Event::Text(event)) => {
+                let value = event.decode().unwrap_or_default().trim().to_string();
+                if value.is_empty() { continue; }
+                if stack.len() >= 2 && stack[stack.len()-2] == "properties" {
+                    properties.insert(stack.last().cloned().unwrap_or_default(), value.clone());
+                }
+                if stack.len() >= 2 && stack[stack.len()-2] == "maven.compiler" {
+                    compiler.insert(stack.last().cloned().unwrap_or_default(), value);
+                }
+                if stack.len() >= 3 && stack[stack.len()-3] == "project" && stack[stack.len()-2] == "properties" {
+                    properties.insert(stack.last().cloned().unwrap_or_default(), value);
+                }
+            }
+            Ok(Event::End(_)) => { stack.pop(); }
+            Ok(Event::DocType(_)) => {
+                push_limited(findings, finding("java", "pom.xml", "XML", None, "DTD rejected", "unknown", Some("DTD declarations are disabled.")), warnings);
+                return;
+            }
+            Ok(Event::Eof) => break,
+            Err(_) => {
+                push_limited(findings, finding("java", "pom.xml", "XML", None, "Malformed XML", "unknown", Some("pom.xml could not be parsed safely.")), warnings);
+                return;
+            }
+            _ => {}
+        }
+    }
+    for key in ["release", "source", "target"] {
+        if let Some(raw) = compiler.get(key) {
+            let resolved = if raw.starts_with("${") && raw.ends_with('}') {
+                properties.get(&raw[2..raw.len()-1]).cloned()
+            } else if raw.contains("${") { None } else { Some(raw.clone()) };
+            let (interpretation, status, reason) = match resolved {
+                Some(value) => (format!("Java compiler {key}: {value}"), "unknown", Some("Static value extracted; local Java compatibility comparison is pending.".to_string())),
+                None => ("Unresolved Maven property expression".into(), "unknown", Some("Only static literal and resolvable property values are supported.".into())),
+            };
+            push_limited(findings, finding("java", "pom.xml", &format!("maven.compiler.{key}"), Some(raw.clone()), &interpretation, status, reason.as_deref()), warnings);
+        }
+    }
+}
+
+fn inspect_file(root: &Path, name: &str, remaining: &mut u64, findings: &mut Vec<RequirementFinding>, warnings: &mut Vec<String>) {
+    let path = root.join(name);
+    if !path.exists() { return; }
+    let text = match bounded_read(&path, remaining) {
+        Ok(text) => text,
+        Err(reason) => {
+            let ecosystem = if name.contains("php") || name == "composer.json" { "php" } else if name.contains("rust") || name == "Cargo.toml" { "rust" } else if name == "pom.xml" { "java" } else { "node" };
+            push_limited(findings, finding(ecosystem, name, "metadata", None, "Source could not be inspected", "unknown", Some(&reason)), warnings);
+            return;
+        }
+    };
+    match name {
+        "package.json" => parse_node_json(&text, findings, warnings),
+        "composer.json" => parse_composer(&text, findings, warnings),
+        "Cargo.toml" | "rust-toolchain.toml" => parse_toml(&text, name, findings, warnings),
+        "pom.xml" => parse_pom(&text, findings, warnings),
+        ".nvmrc" | ".node-version" => {
+            let raw = text.trim().to_string();
+            let valid = semver::Version::parse(&raw).is_ok();
+            push_limited(findings, finding("node", name, "version", Some(raw.clone()), if valid { "Explicit Node.js version" } else { "Unsupported Node.js version alias or syntax" }, "unknown", if valid { Some("Version extracted; local compatibility comparison is pending.") } else { Some("Only explicit semantic versions are accepted; aliases are Unknown.") }), warnings);
+        }
+        _ => {}
+    }
+}
+
+#[tauri::command]
+pub async fn inspect_project_requirements(folder_path: String) -> Result<RequirementsSnapshot, String> {
+    tauri::async_runtime::spawn_blocking(move || inspect_folder(&folder_path))
+        .await.map_err(|error| error.to_string())?
+}
+
+fn inspect_folder(folder: &str) -> Result<RequirementsSnapshot, String> {
+    let selected = PathBuf::from(folder);
+    let root = selected.canonicalize().map_err(|error| format!("Selected folder is unavailable: {error}"))?;
+    if !root.is_dir() { return Err("Selected inspection target is not a folder.".into()); }
+    let mut remaining = MAX_TOTAL_BYTES;
+    let mut findings = Vec::new();
+    let mut warnings = Vec::new();
+    for source in SOURCES {
+        inspect_file(&root, source, &mut remaining, &mut findings, &mut warnings);
+    }
+    if findings.is_empty() {
+        return Ok(RequirementsSnapshot {
+            selected_folder: root.to_string_lossy().into_owned(),
+            inspected_at: now(), state: "empty".into(), findings,
+            warnings: vec!["No recognized v1 metadata was found at the selected folder root.".into()],
+        });
+    }
+    Ok(RequirementsSnapshot {
+        selected_folder: root.to_string_lossy().into_owned(), inspected_at: now(),
+        state: "inspected".into(), findings, warnings,
+    })
+}
+
+fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map(|value| value.as_secs()).unwrap_or_default()
+}
