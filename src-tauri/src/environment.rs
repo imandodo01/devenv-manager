@@ -965,6 +965,16 @@ mod tests {
     }
 
     #[test]
+    fn tool_metadata_distinguishes_runtimes_toolchains_and_development_tools() {
+        assert_eq!(ToolId::Node.category(), ToolCategory::Runtime);
+        assert_eq!(ToolId::Java.ecosystem(), ToolEcosystem::Java);
+        assert_eq!(ToolId::Rustc.category(), ToolCategory::Toolchain);
+        assert_eq!(ToolId::Cargo.ecosystem(), ToolEcosystem::Rust);
+        assert_eq!(ToolId::Git.category(), ToolCategory::DevelopmentTool);
+        assert_eq!(ToolId::Composer.ecosystem(), ToolEcosystem::Php);
+    }
+
+    #[test]
     fn normalizes_numeric_version_prefixes_without_inventing_suffix_semantics() {
         assert_eq!(normalize_version("22.23.4"), Some("22.23.4".into()));
         assert_eq!(normalize_version("2.45.1.windows.1"), Some("2.45.1".into()));
