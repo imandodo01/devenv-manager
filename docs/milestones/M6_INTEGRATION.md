@@ -1,6 +1,6 @@
 # M6 — v1 Integration & UX Refinement
 
-**Status:** Specification proposed; implementation not started | **Dependencies:** Accepted M1–M5 interfaces and implementations
+**Status:** Implementation in progress (integration pass) | **Dependencies:** Accepted M1–M5 interfaces and implementations
 
 ## Design authority
 
@@ -11,7 +11,7 @@ See [M6 v1 Integration & UX Specification](M6_INTEGRATION_SPECIFICATION.md).
 Integrate:
 - M2 Environment Inventory.
 - M3 Runtime Information and multiple installed versions.
-- M4 Process/User runtime switching only, after Safety ADR acceptance.
+- M4 Process/User runtime switching only, under accepted Safety ADR.
 - M5 read-only requirement inspection for a manually selected folder.
 
 Standardize loading, ready, empty, missing, ambiguous, unknown, permission, timeout, invalid-target, and failure states. Improve navigation/context, keyboard accessibility, narrow-window behavior, regression coverage, documentation, and release-readiness review.
@@ -36,3 +36,11 @@ Deferred features must not remain as misleading active placeholders in the v1 UI
 - [ ] Documentation reflects delivered behavior and exclusions.
 - [ ] Automated checks and Windows E2E verification pass.
 - [ ] User acceptance is recorded.
+
+
+## Implementation notes
+
+- Overview now describes the v1 capabilities and exclusions rather than M2/M3-era planned placeholders.
+- M4 Runtime Switching and M5 Requirements routes are connected in the application shell.
+- Removed the obsolete placeholder page containing deferred Repository Inventory and Worklist concepts.
+- Cross-feature regression, accessibility, responsive layout, and end-to-end checks remain deferred to the integrated verification phase after code preparation.
