@@ -69,7 +69,13 @@ const baseSnapshot: EnvironmentInventorySnapshot = {
       ecosystem: "git",
       status: "inspectionError",
       installations: [
-        { executablePath: "C:/Program Files/Git/cmd/git.exe", artifactPath: null, version: null },
+        {
+          executablePath: "C:/Program Files/Git/cmd/git.exe",
+          artifactPath: null,
+          version: null,
+          normalizedVersion: null,
+          sources: ["programFilesGit"],
+        },
       ],
       incomplete: true,
       notes: ["Version command exceeded the 3-second time limit."],
