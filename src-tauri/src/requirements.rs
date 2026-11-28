@@ -198,6 +198,52 @@ fn inspect_file(root: &Path, name: &str, remaining: &mut u64, findings: &mut Vec
     }
 }
 
+
+#[cfg(windows)]
+#[tauri::command]
+pub fn pick_project_folder() -> Result<Option<String>, String> {
+    use windows::{
+        core::Interface,
+        Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED},
+        Win32::UI::Shell::{FileOpenDialog, IFileOpenDialog, SIGDN_FILESYSPATH, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS},
+    };
+
+    unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED)
+            .map_err(|error| format!("Could not initialize the native folder picker: {error}"))?;
+        let result = (|| {
+            let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)
+                .map_err(|error| format!("Could not create the native folder picker: {error}"))?;
+            let mut options = dialog.GetOptions()
+                .map_err(|error| format!("Could not read folder picker options: {error}"))?;
+            options |= FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM;
+            dialog.SetOptions(options)
+                .map_err(|error| format!("Could not configure folder picker: {error}"))?;
+            match dialog.Show(windows::Win32::Foundation::HWND(0)) {
+                Ok(()) => {}
+                Err(error) if error.code() == windows::core::HRESULT(0x800704C7_u32 as i32) => return Ok(None),
+                Err(error) => return Err(format!("Folder picker failed: {error}")),
+            }
+            let item = dialog.GetResult()
+                .map_err(|error| format!("Could not retrieve selected folder: {error}"))?;
+            let path = item.GetDisplayName(SIGDN_FILESYSPATH)
+                .map_err(|error| format!("Could not read selected folder path: {error}"))?;
+            let selected = path.to_string()
+                .map_err(|error| format!("Selected folder path is not valid Unicode: {error}"))?;
+            windows::Win32::System::Com::CoTaskMemFree(Some(path.0 as *const _));
+            Ok(Some(selected))
+        })();
+        CoUninitialize();
+        result
+    }
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+pub fn pick_project_folder() -> Result<Option<String>, String> {
+    Err("The native project folder picker is supported only on Windows.".into())
+}
+
 #[tauri::command]
 pub async fn inspect_project_requirements(folder_path: String) -> Result<RequirementsSnapshot, String> {
     tauri::async_runtime::spawn_blocking(move || inspect_folder(&folder_path))
