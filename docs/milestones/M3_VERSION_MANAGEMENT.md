@@ -1,8 +1,8 @@
 # M3 — Runtime Information & Installed-Version Inventory
 
-**Development:** Ready for Review | **Verification:** Automated and Windows checks passed | **Acceptance:** Pending  
+**Development:** Completed | **Verification:** Passed | **Acceptance:** Accepted — 2026-11-28  
 **Issue:** [#6 — Runtime information and installed-version inventory](https://github.com/imandodo01/devenv-manager/issues/6)  
-**Branch:** `feature/m3-runtime-information`  
+**Delivery:** Fast-forwarded to `main` on 2026-11-28 without a pull request, as explicitly approved by the user.  
 **Dependency:** M2 accepted on 2026-11-28
 
 ## Goal
@@ -54,11 +54,11 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - TypeScript types and Environment UI now show category, ecosystem, and human-readable provenance. The page explicitly describes local inventory and does not imply external catalog coverage.
 - Existing M2 discovery roots, executable validation, fixed version commands, status semantics, and read-only behavior remain the source of inventory truth.
 
-**Verification state:** Candidate commit `0f757523296739c68ad346bbf1eb0aca19a5dbf6` was verified locally on Windows. Rust formatting check passed; Rust tests passed (20 passed, 0 failed, 2 ignored); Clippy passed with `-D warnings`. Frontend lint, typecheck, tests (8 passed), and build passed on the immediately preceding candidate; the subsequent commit changed only a Rust test assertion. The user launched the native Tauri application with `npm run tauri dev`, confirmed the Environment inventory UI and multiple installations, and reran Scan again. Process PATH, User PATH, and Machine PATH values shown before and after the application run were identical. The working tree was clean and `git diff --check` passed after reverting local formatter-only changes. M3 is ready for review, but remains pending explicit user acceptance and must not be treated as merged.
+**Verification state:** Candidate commit `0f757523296739c68ad346bbf1eb0aca19a5dbf6` was verified locally on Windows. Rust formatting check passed; Rust tests passed (20 passed, 0 failed, 2 ignored); Clippy passed with `-D warnings`. Frontend lint, typecheck, tests (8 passed), and build passed on the immediately preceding candidate; the subsequent commit changed only a Rust test assertion. The user launched the native Tauri application with `npm run tauri dev`, confirmed the Environment inventory UI and multiple installations, and reran Scan again. Process PATH, User PATH, and Machine PATH values shown before and after the application run were identical. The working tree was clean and `git diff --check` passed after reverting local formatter-only changes. The user reviewed the evidence and explicitly accepted M3 on 2026-11-28. The feature branch was fast-forwarded to `main` at `007235db55d8ec54a299e17118f1e90520b21fc9`; no pull request was created.
 
 ## Acceptance criteria
 
-- [ ] M2 detection contract is reused; no duplicate scanner or regression in status semantics.
+- [x] M2 detection contract is reused; no duplicate scanner or regression in status semantics.
 - [ ] Metadata schema and provenance identifiers are documented and typed in Rust and TypeScript.
 - [ ] Each installation identifies its approved detection source(s); canonical duplicates merge provenance.
 - [ ] Runtime and development-tool categories are accurately distinguished.
@@ -95,7 +95,7 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 
 ## Progress log
 
-### 2026-11-28 — Candidate verification
+### 2026-11-28 — Candidate verification and acceptance
 - Verified candidate commit `0f757523296739c68ad346bbf1eb0aca19a5dbf6` on Windows.
 - `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check`: passed.
 - `cargo test --manifest-path src-tauri/Cargo.toml`: 20 passed, 0 failed, 2 ignored.
@@ -104,7 +104,7 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - `npm run tauri dev` launched the native Windows application successfully. Visual verification confirmed metadata, provenance, multiple installations, and local-only wording. Scan again completed and the inventory remained visible.
 - Process PATH, User PATH, and Machine PATH outputs before and after the application run were identical. This is manual before/after evidence, not a machine-generated snapshot comparison.
 - `git status --short --branch` showed a clean feature branch tracking origin; `git diff --check` passed. A local formatter-only diff was reviewed and reverted. The pre-sync stash remains preserved.
-- User-provided screenshots and terminal output are the evidence source; no M3 acceptance or PR/merge is implied.
+- User-provided screenshots and terminal output are the evidence source. The user accepted M3 and authorized a direct fast-forward merge without a PR; `main` now points to `007235db55d8ec54a299e17118f1e90520b21fc9`.
 
 ### 2026-11-28 — Discovery, implementation, and review follow-up
 - Confirmed M2 already provides multiple installations, parsed version strings, and a UI that lists each installation.
@@ -113,4 +113,4 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - Implemented typed tool metadata, allowlisted detection provenance, provenance merging on canonical-path deduplication, conservative version representation, and corresponding UI presentation/tests.
 - Static review found that Java legacy versions containing an underscore (for example, `1.8.0_441`) were being truncated by generic numeric-prefix normalization. The normalizer now returns unknown for underscore components, preserving the original raw version; regression tests were added for Java 8 update strings.
 - M2 Windows acceptance evidence is complete and recorded in `M2_ENVIRONMENT_INVENTORY.md`: independent executable/version comparisons and unchanged Process/User/Machine PATH values were confirmed by the user on 2026-11-28. This is M2 evidence, not M3 verification.
-- M3 verification of the updated candidate is still pending. No M3 automated test, formatter, build, or Windows result is claimed until the user runs the documented commands against the updated branch head.
+- M3 automated and native Windows verification completed as recorded above. The user accepted M3 on 2026-11-28; the feature branch was fast-forwarded to `main` without a PR.
