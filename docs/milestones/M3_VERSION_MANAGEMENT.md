@@ -54,7 +54,7 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 - TypeScript types and Environment UI now show category, ecosystem, and human-readable provenance. The page explicitly describes local inventory and does not imply external catalog coverage.
 - Existing M2 discovery roots, executable validation, fixed version commands, status semantics, and read-only behavior remain the source of inventory truth.
 
-**Verification state:** Source and test changes are committed to `feature/m3-runtime-information`. Automated checks, formatting, and native Windows behavior have not yet been run on the user's machine. Do not treat this slice as accepted until those checks and review are complete.
+**Verification state:** The implementation and regression test are committed to `feature/m3-runtime-information`. Remote source review identified and fixed a Java legacy-version normalization defect: values such as `1.8.0_441` now remain raw-only (normalized version is unknown) rather than being truncated to `1.8`. Regression cases for `1.8.0_441` and `1.8.0_431` were added. These new M3 changes have **not** yet been executed locally; formatting, automated checks, and native Windows verification against the updated candidate commit remain pending. Do not treat M3 as accepted.
 
 ## Acceptance criteria
 
@@ -95,8 +95,11 @@ This is a scope boundary for M3, not a permanent rejection of external catalogs.
 
 ## Progress log
 
-### 2026-11-28 — Discovery and scope clarification
+### 2026-11-28 — Discovery, implementation, and review follow-up
 - Confirmed M2 already provides multiple installations, parsed version strings, and a UI that lists each installation.
 - Recorded the M3 delivery boundary and external-catalog deferral rationale in issue #6.
 - Created `feature/m3-runtime-information` from the current `main` commit.
-- Implementation and all M3 verification remain pending.
+- Implemented typed tool metadata, allowlisted detection provenance, provenance merging on canonical-path deduplication, conservative version representation, and corresponding UI presentation/tests.
+- Static review found that Java legacy versions containing an underscore (for example, `1.8.0_441`) were being truncated by generic numeric-prefix normalization. The normalizer now returns unknown for underscore components, preserving the original raw version; regression tests were added for Java 8 update strings.
+- M2 Windows acceptance evidence is complete and recorded in `M2_ENVIRONMENT_INVENTORY.md`: independent executable/version comparisons and unchanged Process/User/Machine PATH values were confirmed by the user on 2026-11-28. This is M2 evidence, not M3 verification.
+- M3 verification of the updated candidate is still pending. No M3 automated test, formatter, build, or Windows result is claimed until the user runs the documented commands against the updated branch head.
