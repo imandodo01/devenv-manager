@@ -7,7 +7,7 @@
 | M0 | Foundation Setup | Completed | Windows build and foundation checks passed | Accepted — 2026-11-17 |
 | M1 | Application Shell | Completed | Automated checks and Windows verification passed | Accepted — 2026-11-17 |
 | M2 | Environment Inventory & Runtime Detection | Completed; merged via PR #12 | Frontend/Rust checks passed; Windows launch, visual inventory, executable/version comparison, and Process/User/Machine PATH equality verified | Accepted — 2026-11-28 |
-| M3 | Runtime Information & Installed-Version Inventory | In Progress | Automated and Windows verification pending | Pending |
+| M3 | Runtime Information & Installed-Version Inventory | Ready for Review | Rust/frontend checks and native Windows verification passed | Pending user acceptance |
 | M4 | Global Runtime Switching | Not started | Safety design and Windows verification plan required | Pending |
 | M5 | Requirement Inspector | Not started | Repository input and metadata support scope required | Pending |
 | M6 | Integration & UX Refinement | Not started | End-to-end regression plan pending | Pending |
