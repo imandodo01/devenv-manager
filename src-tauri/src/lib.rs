@@ -1,4 +1,5 @@
 mod environment;
+mod runtime_switching;
 
 #[tauri::command]
 async fn get_environment_inventory() -> Result<environment::InventorySnapshot, String> {
@@ -10,7 +11,13 @@ async fn get_environment_inventory() -> Result<environment::InventorySnapshot, S
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_environment_inventory])
+        .invoke_handler(tauri::generate_handler![
+            get_environment_inventory,
+            runtime_switching::preview_runtime_switch,
+            runtime_switching::apply_user_runtime_switch,
+            runtime_switching::rollback_user_runtime_switch,
+            runtime_switching::launch_runtime_probe,
+        ])
         .run(tauri::generate_context!())
         .expect("failed to run DevEnv Manager");
 }
