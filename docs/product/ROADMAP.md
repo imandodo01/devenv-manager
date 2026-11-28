@@ -12,6 +12,12 @@
 | M5 | Requirement Inspector | Not started | Repository input and metadata support scope required | Pending |
 | M6 | Integration & UX Refinement | Not started | End-to-end regression plan pending | Pending |
 
+## Verification evidence boundary
+
+- M2 acceptance evidence is complete: on 2026-11-28 the user independently compared detected executable paths/versions and confirmed Process, User, and Machine PATH values were unchanged by the inventory scan. See [M2 milestone evidence](../milestones/M2_ENVIRONMENT_INVENTORY.md).
+- These results validate M2 and must not be represented as M3 verification.
+- M3 has a source-review follow-up for Java legacy version normalization (`1.8.0_441`): the raw value is preserved and normalized output is now unknown rather than truncated. Regression tests were added, but the updated M3 branch still requires local formatting, automated checks, and Windows verification.
+
 ## M3 delivery boundary
 
 M2 already retains multiple installations per supported tool, captures parsed version strings, and displays all candidates without selecting a default. M3 extends that contract; it must not duplicate discovery.
