@@ -24,10 +24,10 @@
 | F-002 | M4 / User scope | PATH registry value may be REG_SZ or REG_EXPAND_SZ. | Raw registry value read/write preserves the returned type and verifies read-back; Windows verification remains pending. | Implemented in code; unverified |
 | F-003 | M4 / Ownership | Ownership state must fail closed. | Versioned JSON envelope and SHA-256 integrity checks added; missing state is accepted only as first-use state. Corruption cases remain untested. | Implemented in code; unverified |
 | F-004 | M4 / Atomic state | Windows replacement semantics differ from POSIX rename semantics. | State replacement uses MoveFileExW with replace-existing and write-through flags. Windows behavior remains unverified. | Implemented in code; unverified |
-| F-005 | M5 / Folder picker | Current Tauri app has no dialog plugin or native folder-picker command. | Implement a native Windows folder picker without executing shell commands or project code. | Open |
-| F-006 | M5 / Parsers | The accepted source matrix includes JSON, TOML, and XML with conservative range interpretation. | Reuse locked parser crates where available; reject unsupported syntax as Unknown. | Open |
-| F-007 | M6 / Navigation | Runtime and Requirements routes have been introduced but their functional page implementations are pending. | Complete page/API integration before the integrated test phase. | Open |
-| F-008 | M6 / UX | Existing placeholder component still references deferred Repository Inventory and Worklist concepts. | Remove stale placeholder routes/content and update user-facing docs. | Open |
+| F-005 | M5 / Folder picker | Current Tauri app has no dialog plugin or native folder-picker command. | Added a Windows COM IFileOpenDialog picker configured for folders and filesystem paths. Runtime behavior and cancellation handling remain unverified. | Implemented in code; unverified |
+| F-006 | M5 / Parsers | The accepted source matrix includes JSON, TOML, and XML with conservative range interpretation. | Added bounded JSON/TOML/XML extraction, basic semver comparison against M2/M3 inventory, static Maven property lookup, and parser boundary unit cases. Constraint edge cases and full source matrix remain unverified. | Partially implemented; unverified |
+| F-007 | M6 / Navigation | Runtime and Requirements routes needed functional pages and command wiring. | Added both pages, registered Tauri commands, and connected them in App routing. | Implemented in code; unverified |
+| F-008 | M6 / UX | Existing placeholder component still referenced deferred Repository Inventory and Worklist concepts. | Removed the obsolete placeholder page and revised Overview and README v1 messaging. | Addressed in code; unverified |
 
 ## Adjustment pass
 
@@ -46,7 +46,7 @@ To be populated after the complete M4–M6 verification run. Do not mark finding
 
 - Added bounded root-only metadata reads for package.json, .nvmrc, .node-version, composer.json, Cargo.toml, rust-toolchain.toml, and pom.xml.
 - Added a native Windows folder picker via COM and a Requirements page.
-- Current status remains implementation-in-progress: compatibility comparison against installed M2/M3 versions and parser fixture coverage still need the integrated adjustment pass.
+- Added initial compatibility comparison against M2/M3 inventory and parser boundary unit cases. Remaining work includes range/parser edge cases, duplicate/conflict behavior across all supported ecosystems, and integration corrections.
 - No build, lint, automated tests, or Windows manual checks have been run; these remain deferred until M4–M6 implementation is complete.
 
 
