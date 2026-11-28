@@ -1,8 +1,8 @@
 # DEM — Project Status and Continuation Handoff
 
-**Last updated:** 2026-11-28  
-**Repository:** [imandodo01/devenv-manager](https://github.com/imandodo01/devenv-manager)  
-**Authoritative branch:** `main`  
+**Last updated:** 2026-11-28
+**Repository:** [imandodo01/devenv-manager](https://github.com/imandodo01/devenv-manager)
+**Authoritative branch:** `main`
 **Current milestone:** M3 — Runtime Information & Installed-Version Inventory
 
 ## Executive summary
