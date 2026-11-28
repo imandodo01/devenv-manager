@@ -1167,7 +1167,7 @@ mod tests {
 
         let candidates = discovery.candidates.get(&ToolId::Node).unwrap();
         assert_eq!(candidates.len(), 1);
-        assert_eq!(candidates[0].sources, vec![DetectionSource::NvmHome, DetectionSource::ProcessPath]);
+        assert_eq!(candidates[0].sources, vec![DetectionSource::ProcessPath, DetectionSource::NvmHome]);
         let _ = fs::remove_file(executable);
         let _ = fs::remove_dir(directory);
     }
