@@ -19,11 +19,11 @@ Windows process environments are inherited. A process cannot rewrite the environ
 
 | Scope | Intended effect | Persistence | v1 |
 |---|---|---|---|
-| Process | Construct an explicit environment for processes launched by DEM (and their descendants) so the selected runtime resolves first. Does not modify the caller's terminal or parent process. | In-memory for the DEM session / launch operation | Proposed |
-| User | Update the current Windows user's persistent environment configuration for future processes, subject to preview and confirmation. | Current-user environment configuration | Proposed |
+| Process | Construct an explicit environment for DEM-launched child processes and fixed runtime probes. Does not modify the caller's terminal or parent process. | In-memory for the launch operation | In v1 |
+| User | Update the current Windows user's persistent environment configuration for future processes, subject to preview and confirmation. | Current-user environment configuration | In v1 |
 | Machine | System-wide environment configuration | Machine environment configuration | Deferred; excluded |
 
-The UI must explain that Process scope applies only to DEM-launched child processes. It cannot change an independently launched terminal.
+The UI must explain that Process scope applies only to DEM-launched child processes or fixed probes. It cannot change an independently launched terminal. The current implementation does not yet expose a general-purpose process launcher.
 
 ### 2. Preview and confirmation
 
