@@ -1,4 +1,5 @@
 use serde::Serialize;
+use crate::environment::{self, ToolId};
 use std::{fs, path::{Path, PathBuf}};
 use quick_xml::{events::Event, Reader};
 
@@ -271,6 +272,77 @@ fn inspect_folder(folder: &str) -> Result<RequirementsSnapshot, String> {
         selected_folder: root.to_string_lossy().into_owned(), inspected_at: now(),
         state: "inspected".into(), findings, warnings,
     })
+}
+
+
+fn normalized_version(raw: &str) -> Option<semver::Version> {
+    let value = raw.trim().trim_start_matches('v');
+    if let Ok(version) = semver::Version::parse(value) { return Some(version); }
+    let parts: Vec<&str> = value.split('.').collect();
+    if parts.len() == 1 && parts[0].chars().all(|ch| ch.is_ascii_digit()) {
+        return semver::Version::parse(&format!("{}.0.0", value)).ok();
+    }
+    if parts.len() == 2 && parts.iter().all(|part| part.chars().all(|ch| ch.is_ascii_digit())) {
+        return semver::Version::parse(&format!("{}.0", value)).ok();
+    }
+    None
+}
+
+fn tool_id(ecosystem: &str) -> Option<ToolId> {
+    match ecosystem {
+        "node" => Some(ToolId::Node),
+        "php" => Some(ToolId::Php),
+        "rust" => Some(ToolId::Rustc),
+        "java" => Some(ToolId::Java),
+        _ => None,
+    }
+}
+
+fn compare_with_inventory(findings: &mut [RequirementFinding]) {
+    let inventory = environment::collect_inventory();
+    for item in findings.iter_mut() {
+        if item.status == "unknown" {
+            let raw = match item.raw_value.as_deref() { Some(raw) => raw, None => continue };
+            if item.field == "config.platform.php" || item.field == "toolchain.channel" {
+                continue;
+            }
+            let id = match tool_id(&item.ecosystem) { Some(id) => id, None => continue };
+            let detected = inventory.tools.iter().find(|tool| tool.tool == id);
+            let installations = detected.map(|tool| &tool.installations);
+            let versions: Vec<semver::Version> = installations.into_iter().flatten()
+                .filter_map(|installation| installation.normalized_version.as_deref()
+                    .or(installation.version.as_deref()).and_then(normalized_version))
+                .collect();
+
+            let requirement = if item.ecosystem == "java" {
+                normalized_version(raw).map(|required| {
+                    let matches = versions.iter().any(|installed| installed.major >= required.major);
+                    (matches, true)
+                })
+            } else {
+                semver::VersionReq::parse(raw).ok().map(|requirement| {
+                    let matches = versions.iter().any(|installed| requirement.matches(installed));
+                    (matches, false)
+                }).or_else(|| normalized_version(raw).map(|required| {
+                    let matches = versions.iter().any(|installed| installed == &required);
+                    (matches, false)
+                }))
+            };
+
+            if let Some((satisfied, _)) = requirement {
+                if versions.is_empty() {
+                    item.status = "missing".into();
+                    item.reason = Some("No compatible local installation was detected in the approved M2/M3 inventory.".into());
+                } else if satisfied {
+                    item.status = "satisfied".into();
+                    item.reason = Some("At least one detected local installation satisfies this understood requirement.".into());
+                } else {
+                    item.status = "incompatible".into();
+                    item.reason = Some("Detected local installations do not satisfy this understood requirement.".into());
+                }
+            }
+        }
+    }
 }
 
 fn now() -> u64 {
