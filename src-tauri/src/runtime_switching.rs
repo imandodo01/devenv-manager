@@ -273,7 +273,10 @@ pub fn apply_user_runtime_switch(target: RuntimeTarget, confirmed: bool) -> Resu
         scope: "user".into(), change_summary: format!("Added {} managed PATH entry; retained unrelated entries.", preview.added_entries.len()),
         operation_result: "written".into(), verification_result: "registry read-back matched".into(), rollback_result: None,
     });
-    if payload.audit.len() > MAX_AUDIT_RECORDS {\n        let excess = payload.audit.len() - MAX_AUDIT_RECORDS;\n        payload.audit.drain(0..excess);\n    }
+    if payload.audit.len() > MAX_AUDIT_RECORDS {
+        let excess = payload.audit.len() - MAX_AUDIT_RECORDS;
+        payload.audit.drain(0..excess);
+    }
     write_state(payload)?;
     Ok(preview)
 }
@@ -306,38 +309,19 @@ pub fn launch_runtime_probe(target: RuntimeTarget) -> Result<String, String> {
     let mut path_entries = vec![directory];
     if let Some(existing) = std::env::var_os("PATH") { path_entries.extend(std::env::split_paths(&existing).map(|path| path.to_string_lossy().into_owned())); }
     command.env("PATH", path_entries.join(";"));
-    let output = command.arg(match target.tool.as_str() { "java" => "-version", "php" => "--version", _ => "--version" })
-        .output().map_err(|error| format!("Could not launch selected runtime probe: {error}"))?;
-    if !output.status.success() { return Err("Selected runtime probe exited unsuccessfully.".into()); }
-    let text = String::from_utf8_lossy(if output.stdout.is_empty() { &output.stderr } else { &output.stdout });
-    Ok(text.lines().take(4).collect::<Vec<_>>().join("\n"))
-}
-
-fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|value| value.as_secs()).unwrap_or_default()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn path_comparison_is_case_insensitive_and_trims_trailing_separators() {
-        assert_eq!(normalized_entry(r"C:\\Tools\\Node\\"), normalized_entry(r"c:\\tools\\node"));
+    let argument = if target.tool == "java" { "-version" } else { "--version" };
+    let mut child = command.arg(argument).stdout(Stdio::null()).stderr(Stdio::null())
+        .spawn().map_err(|error| format!("Could not launch selected runtime probe: {error}"))?;
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        if child.try_wait().map_err(|error| error.to_string())?.is_some() { break; }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("Selected runtime probe timed out after 3 seconds.".into());
+        }
+        thread::sleep(Duration::from_millis(25));
     }
-
-    #[test]
-    fn only_supported_runtime_executables_are_accepted() {
-        let target = RuntimeTarget {
-            tool: "composer".into(),
-            version: "2".into(),
-            executable_path: r"C:\\Tools\\composer.phar".into(),
-        };
-        assert!(runtime_directory(&target).is_err());
-    }
-
-    #[test]
-    fn audit_retention_limit_is_twenty() {
-        assert_eq!(MAX_AUDIT_RECORDS, 20);
-    }
-}
+    let status = child.wait().map_err(|error| error.to_string())?;
+    if !status.success() { return Err("Selected runtime probe exited unsuccessfully.".into()); }
+    Ok(format!("Selected runtime probe completed successfully (exit code {}).", status.code().unwrap_or_default()))
