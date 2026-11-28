@@ -308,7 +308,7 @@ fn compare_with_inventory(findings: &mut [RequirementFinding]) {
             }
             let id = match tool_id(&item.ecosystem) { Some(id) => id, None => continue };
             let detected = inventory.tools.iter().find(|tool| tool.tool == id);
-            let installations = detected.map(|tool| &tool.installations);
+            if detected.is_some_and(|tool| tool.status == "inspectionError") {\n                item.reason = Some("Local inventory is incomplete; compatibility cannot be established.".into());\n                continue;\n            }\n            let installations = detected.map(|tool| &tool.installations);
             let versions: Vec<semver::Version> = installations.into_iter().flatten()
                 .filter_map(|installation| installation.normalized_version.as_deref()
                     .or(installation.version.as_deref()).and_then(normalized_version))
