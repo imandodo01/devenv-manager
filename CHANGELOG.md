@@ -8,6 +8,15 @@ This file records delivered project milestones. It is not a claim that a public 
 
 ## Development milestones
 
+### M3 — Runtime Information & Installed-Version Inventory
+
+- Accepted and fast-forwarded to `main` on 2026-11-28 without a pull request, following explicit user authorization.
+- Added typed tool category/ecosystem metadata and allowlisted detection-source provenance, including source merging for canonical duplicate installations.
+- Preserved raw version strings and added conservative normalization/comparison for understood formats; Java legacy versions such as `1.8.0_441` remain raw-only.
+- Updated TypeScript contracts and Environment UI to show metadata, provenance, and multiple locally discovered installations without implying an active/default version or global availability.
+- User-reported verification: Rust formatting check, 20 Rust tests (2 ignored), Clippy with warnings denied; frontend lint, typecheck, 8 tests, and build; native Tauri Windows launch and visual inventory verification. Process/User/Machine PATH outputs were identical before and after the run.
+- Detailed commands, limitations, and evidence are recorded in [M3 milestone verification](docs/milestones/M3_VERSION_MANAGEMENT.md).
+
 ### M2 — Read-only Environment Inventory
 
 - Merged PR [#12](https://github.com/imandodo01/devenv-manager/pull/12) to `main` (merge commit `f2d53e2`).
