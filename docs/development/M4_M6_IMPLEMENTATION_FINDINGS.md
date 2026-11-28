@@ -1,7 +1,7 @@
 # M4–M6 Implementation Findings Log
 
 - **Status:** Active — implementation phase
-- **Branch:** `feature/v1-design-finalization`
+- **Branch:** `feature/m4-runtime-switching` (M4 implementation); integration branch remains `feature/v1-design-finalization`
 - **Verification policy:** Do not run formal tests until M4, M5, and M6 implementation batches are complete. Record findings here; resolve them in the adjustment pass after full verification.
 
 ## Decisions locked for this implementation
@@ -20,10 +20,10 @@
 
 | ID | Area | Finding | Action | Status |
 |---|---|---|---|---|
-| F-001 | M4 / Process scope | Current app has no general child-process launcher. Process selection must not be represented as changing the parent terminal or arbitrary unrelated processes. | Implement a narrowly scoped DEM child-process environment contract and make UI semantics explicit. | Open |
-| F-002 | M4 / User scope | PATH registry value may be REG_SZ or REG_EXPAND_SZ; preserve existing registry type and unrelated raw entries. | Use raw registry value read/write and verify read-back. | Open |
-| F-003 | M4 / Ownership | Missing, malformed, or integrity-invalid ownership state must fail closed before any User PATH mutation. | Add schema/version and integrity validation; test corrupted/missing state. | Open |
-| F-004 | M4 / Atomic state | Windows replacement semantics differ from POSIX rename semantics. | Use a Windows atomic replace operation; do not delete the existing state file before replacement. | Open |
+| F-001 | M4 / Process scope | Current app has no general child-process launcher. | Runtime page uses a fixed-argument probe with a constructed child PATH and explicitly states that parent/unrelated processes are unchanged. A general-purpose launcher remains outside current UI capability. | Partially addressed |
+| F-002 | M4 / User scope | PATH registry value may be REG_SZ or REG_EXPAND_SZ. | Raw registry value read/write preserves the returned type and verifies read-back; Windows verification remains pending. | Implemented in code; unverified |
+| F-003 | M4 / Ownership | Ownership state must fail closed. | Versioned JSON envelope and SHA-256 integrity checks added; missing state is accepted only as first-use state. Corruption cases remain untested. | Implemented in code; unverified |
+| F-004 | M4 / Atomic state | Windows replacement semantics differ from POSIX rename semantics. | State replacement uses MoveFileExW with replace-existing and write-through flags. Windows behavior remains unverified. | Implemented in code; unverified |
 | F-005 | M5 / Folder picker | Current Tauri app has no dialog plugin or native folder-picker command. | Implement a native Windows folder picker without executing shell commands or project code. | Open |
 | F-006 | M5 / Parsers | The accepted source matrix includes JSON, TOML, and XML with conservative range interpretation. | Reuse locked parser crates where available; reject unsupported syntax as Unknown. | Open |
 | F-007 | M6 / Navigation | Runtime and Requirements routes have been introduced but their functional page implementations are pending. | Complete page/API integration before the integrated test phase. | Open |
@@ -32,3 +32,11 @@
 ## Adjustment pass
 
 To be populated after the complete M4–M6 verification run. Do not mark findings resolved without a code change or evidence-backed disposition.
+
+
+## M4 code preparation checkpoint
+
+- Branch: `feature/m4-runtime-switching`
+- Added backend state/registry operations, Tauri command registration, and Runtime Switching UI.
+- No tests, build, lint, or manual Windows checks have been run by design; the verification phase is deferred until M4–M6 code preparation is complete.
+- Remaining M4 work includes reviewing state-write failure recovery, registry type conversion, environment-change notification behavior, and the exact Process-scope launch contract during the integrated adjustment pass.
