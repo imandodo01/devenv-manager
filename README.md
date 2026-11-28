@@ -2,7 +2,7 @@
 
 Windows desktop developer-environment information and management center.
 
-**Current milestone:** M3 — Runtime Information & Installed-Version Inventory. M0–M2 are accepted; M2 was merged and passed the final Windows read-only verification, including independent executable/version comparison and Process/User/Machine PATH non-mutation, on 2026-11-28.
+**Current implementation batch:** M4–M6 v1 integration code preparation. M0–M3 remain the previously accepted baseline. M4–M6 changes are on milestone branches and are awaiting the planned integrated verification phase.
 
 ## Technology
 
