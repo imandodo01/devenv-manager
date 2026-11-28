@@ -1,22 +1,31 @@
 # DEM Roadmap
 
-**Status (2026-11-28):** M0 and M1 are accepted. M2 implementation is merged and its automated checks plus native Windows visual verification passed. M2 final read-only acceptance evidence and explicit sign-off remain pending. M3 is next.
+**Status (2026-11-28):** M0–M2 are accepted. M2 was merged via PR #12; the user's final Windows verification confirmed executable/version comparisons and unchanged Process/User/Machine PATH values, followed by explicit acceptance on 2026-11-28. M3 implementation is now in progress on `feature/m3-runtime-information`.
 
-| Milestone | Focus                                             | Development                  | Verification                                                                                                                                                                      | Acceptance                                             |
-| --------- | ------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| M0        | Foundation Setup                                  | Completed                    | Windows build and foundation checks passed                                                                                                                                        | Accepted — 2026-11-17                                  |
-| M1        | Application Shell                                 | Completed                    | Automated checks and Windows verification passed                                                                                                                                  | Accepted — 2026-11-17                                  |
-| M2        | Environment Inventory & Runtime Detection         | Completed; merged via PR #12 | Frontend/Rust checks passed; native Windows launch and visual inventory review passed; independent executable/path comparison and Process/User/Machine PATH equality not recorded | Pending final read-only evidence and explicit sign-off |
-| M3        | Runtime Information & Installed-Version Inventory | Not started — next           | Test preparation needed                                                                                                                                                           | Pending                                                |
-| M4        | Global Runtime Switching                          | Not started                  | Safety design and Windows verification plan required                                                                                                                              | Pending                                                |
-| M5        | Requirement Inspector                             | Not started                  | Repository input and metadata support scope required                                                                                                                              | Pending                                                |
-| M6        | Integration & UX Refinement                       | Not started                  | End-to-end regression plan pending                                                                                                                                                | Pending                                                |
+| Milestone | Focus | Development | Verification | Acceptance |
+|---|---|---|---|---|
+| M0 | Foundation Setup | Completed | Windows build and foundation checks passed | Accepted — 2026-11-17 |
+| M1 | Application Shell | Completed | Automated checks and Windows verification passed | Accepted — 2026-11-17 |
+| M2 | Environment Inventory & Runtime Detection | Completed; merged via PR #12 | Frontend/Rust checks passed; Windows launch, visual inventory, executable/version comparison, and Process/User/Machine PATH equality verified | Accepted — 2026-11-28 |
+| M3 | Runtime Information & Installed-Version Inventory | In Progress | Automated and Windows verification pending | Pending |
+| M4 | Global Runtime Switching | Not started | Safety design and Windows verification plan required | Pending |
+| M5 | Requirement Inspector | Not started | Repository input and metadata support scope required | Pending |
+| M6 | Integration & UX Refinement | Not started | End-to-end regression plan pending | Pending |
+
+## M3 delivery boundary
+
+M2 already retains multiple installations per supported tool, captures parsed version strings, and displays all candidates without selecting a default. M3 extends that contract; it must not duplicate discovery.
+
+- Add sanitized detection-source provenance for each installation, retaining all approved sources when a canonical candidate is deduplicated.
+- Add stable runtime/tool metadata and distinguish runtimes from development tools.
+- Add version normalization/comparison only for formats emitted by approved M2 adapters; malformed or unknown values remain unknown.
+- Improve the Environment/Runtime Information presentation while preserving M2 status semantics.
+- Report locally discovered installations only. External catalogs/provider links are deferred until a trusted provider and freshness policy are explicitly approved.
+- No installation, download, update, uninstall, runtime selection, PATH edit, or other environment mutation.
 
 ## Parallel preparation and test queue
 
-Parallel workstream planning for M2–M6 is documented in [WORKSTREAM_PLAN_M2_M6.md](../development/WORKSTREAM_PLAN_M2_M6.md).
-
-While a milestone is implemented or locally tested, prepare subsequent technical investigations, acceptance criteria, automated test design, and manual Windows verification. Do not implement dependent features against unstable/unapproved interfaces. Keep PRs independently reviewable.
+Parallel workstream planning for M2–M6 is documented in [WORKSTREAM_PLAN_M2_M6.md](../development/WORKSTREAM_PLAN_M2_M6.md). Prepare subsequent technical investigations, acceptance criteria, automated test design, and manual Windows verification without implementing dependent features against unstable or unapproved interfaces.
 
 ## Track three statuses independently
 
@@ -28,4 +37,4 @@ Development completion does not imply acceptance. Milestone acceptance requires 
 
 ## Estimates
 
-Earlier estimates (M0 3–5h; feature work roughly 26–38h) are rough planning references, not commitments. The original M2–M6 baseline was 22–32h. Following M2 delivery, the current remaining M3–M6 estimate is 17–25h, plus 0.25–0.5h for M2 closeout; see [Project Status](../development/PROJECT_STATUS.md). This excludes separately scoped Repository Inventory work and release packaging/signing.
+Earlier estimates are rough planning references, not commitments. The current remaining M3–M6 estimate should be revisited after the M3 implementation boundary is validated. This excludes separately scoped Repository Inventory work and release packaging/signing.
