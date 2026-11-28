@@ -318,9 +318,9 @@ fn compare_with_inventory(findings: &mut [RequirementFinding]) {
                     .or(installation.version.as_deref()).and_then(normalized_version))
                 .collect();
 
-            let requirement = if item.ecosystem == "java" {
+            let requirement = if item.ecosystem == "java" || (item.ecosystem == "rust" && item.field == "package.rust-version") {
                 normalized_version(raw).map(|required| {
-                    let matches = versions.iter().any(|installed| installed.major >= required.major);
+                    let matches = if item.ecosystem == "java" {\n                        versions.iter().any(|installed| installed.major >= required.major)\n                    } else {\n                        versions.iter().any(|installed| installed >= &required)\n                    };
                     (matches, true)
                 })
             } else {
