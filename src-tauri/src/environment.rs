@@ -581,7 +581,20 @@ fn parse_version_token(value: &str) -> Option<String> {
 fn normalize_version(version: &str) -> Option<String> {
     let mut components = Vec::new();
     for component in version.split('.') {
-        if component.is_empty() || !component.chars().all(|character| character.is_ascii_digit()) { break; }
+        if component.is_empty() || !component.chars().all(|character| character.is_ascii_digit()) {
+            if components.is_empty()
+                && component
+                    .split_once('-')
+                    .is_some_and(|(numeric, suffix)| {
+                        !numeric.is_empty()
+                            && numeric.chars().all(|character| character.is_ascii_digit())
+                            && !suffix.is_empty()
+                    })
+            {
+                return Some(version.to_string());
+            }
+            break;
+        }
         components.push(component.parse::<u64>().ok()?.to_string());
     }
     (!components.is_empty()).then(|| components.join("."))
