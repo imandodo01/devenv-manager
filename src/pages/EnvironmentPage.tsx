@@ -5,6 +5,7 @@ import {
   getDetectionStatusLabel,
   getDetectionSourceLabel,
   getToolCategoryLabel,
+  getToolEcosystemLabel,
   type EnvironmentInventorySnapshot,
   type EnvironmentToolResult,
 } from "../lib/environment";
@@ -25,7 +26,7 @@ function ToolCard({ tool }: { tool: EnvironmentToolResult }) {
         <div>
           <h3 className="text-sm font-semibold text-slate-100">{tool.label}</h3>
           <p className="mt-1 text-xs text-slate-500">
-            {tool.tool} · {getToolCategoryLabel(tool.category)} · {tool.ecosystem}
+            {tool.tool} · {getToolCategoryLabel(tool.category)} · {getToolEcosystemLabel(tool.ecosystem)}
           </p>
         </div>
         <StatusBadge tone={tone}>{getDetectionStatusLabel(tool.status)}</StatusBadge>
