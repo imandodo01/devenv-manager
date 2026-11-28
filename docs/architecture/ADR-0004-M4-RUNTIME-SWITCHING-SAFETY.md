@@ -1,6 +1,6 @@
 # ADR-0004 — Safe Process and User Runtime Switching
 
-- **Status:** Proposed — requires user review before M4 implementation
+- **Status:** Accepted
 - **Date:** 2026-11-28
 - **Decision owner:** Product owner
 - **Related:** [Issue #7](https://github.com/imandodo01/devenv-manager/issues/7), [M4 milestone](../milestones/M4_RUNTIME_SWITCHING.md)
@@ -13,7 +13,7 @@ The v1 product decision is Process and User scopes only. Machine scope is deferr
 
 Windows process environments are inherited. A process cannot rewrite the environment of its parent or unrelated already-running processes. Updating persistent User environment configuration does not retroactively update already-running terminals or applications.
 
-## Decision proposal
+## Accepted decision
 
 ### 1. Supported scopes
 
@@ -39,7 +39,7 @@ Require fresh explicit confirmation immediately before every modifying User oper
 - DEM may remove or replace only entries positively identified as previously added and managed by DEM. Never infer ownership from a directory name alone.
 - Persist the minimal ownership record needed to identify DEM-managed entries. If ownership state is missing, corrupt, or inconsistent, stop and explain recovery without mutating configuration.
 - A no-op selection must not rewrite the environment.
-- Exact ownership-record storage and atomic update mechanics must be validated before implementation.
+- Ownership metadata is stored in a DEM-owned directory under `%LOCALAPPDATA%`, separate from PATH. Writes use an atomic replace strategy. The record includes a schema version, managed entries, and integrity validation; missing, malformed, or inconsistent records fail closed.
 
 ### 4. Validation and application
 
@@ -65,7 +65,8 @@ Require fresh explicit confirmation immediately before every modifying User oper
 - If the write succeeds but verification fails, retain before/after evidence and offer rollback to the captured prior value after a new explicit confirmation.
 - Rollback must verify the restored value and must not overwrite a subsequent external change. Compare current state with the value DEM wrote and stop if it no longer matches.
 - Record timestamp, runtime identity/path, scope, redacted before/after entry summary, operation result, verification result, and rollback result. Never log unrelated environment values or secrets.
-- Audit retention, storage location, and exact rollback UI remain to be specified before implementation.
+- Audit records are stored locally in the DEM-owned `%LOCALAPPDATA%` directory, with a maximum of 20 recent operations. Records contain timestamp, runtime identity/path, scope, redacted change summary, operation/verification/rollback outcomes, and no unrelated environment values or secrets.
+- Rollback is available for recorded User-scope operations. It requires a fresh confirmation and compares the current User PATH with the exact value written by DEM. If external changes are detected, rollback stops and reports a conflict; it never overwrites those changes.
 
 ### 7. Permissions and security
 
@@ -82,9 +83,9 @@ Require fresh explicit confirmation immediately before every modifying User oper
 - Safe cleanup depends on durable, trustworthy ownership metadata. If unavailable, switching must refuse to guess.
 - Machine-wide switching, project-local activation, installation/provisioning, and automatic switching remain out of scope.
 
-## Required review before M4 implementation
+## Acceptance
 
-The product owner must accept this ADR, especially Process semantics, PATH ownership/recovery, rollback conflict handling/audit retention, and preview/confirmation content. No environment-changing M4 implementation may begin while this ADR is Proposed.
+Accepted by the product owner on 2026-11-28. The accepted storage, retention, and rollback decisions above are implementation requirements. No Machine-scope mutation or elevation is permitted in v1.
 
 ## Revisit trigger
 
