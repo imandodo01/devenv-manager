@@ -1,6 +1,6 @@
 # M5 — Requirement Inspector
 
-**Status:** Design proposed; implementation not started | **Dependencies:** M2/M3 local capability contract and approved metadata matrix
+**Status:** Implementation in progress (code prepared for integrated verification) | **Dependencies:** M2/M3 local capability contract and approved metadata matrix
 
 ## Approved product input decision
 
@@ -8,7 +8,7 @@ The user manually selects one project folder through a folder picker. M5 does no
 
 ## Design authority
 
-See [M5 v1 Metadata Support Matrix](M5_METADATA_SUPPORT_MATRIX.md). It is Proposed for review; parser implementation must wait for approval.
+See [M5 v1 Metadata Support Matrix](M5_METADATA_SUPPORT_MATRIX.md). The metadata matrix and parser limits are accepted.
 
 ## Scope
 
@@ -41,3 +41,12 @@ Node.js, PHP, Rust, and Java, limited to the exact files/fields in the support m
 - [ ] Tests cover malformed, missing, oversized, unsupported, conflicting, and range cases.
 - [ ] No project or machine files modified.
 - [ ] Windows verification and user acceptance recorded.
+
+
+## Implementation notes
+
+- Added bounded root-only metadata inspection for the accepted JSON, TOML, and XML sources.
+- Added a native Windows folder picker using the Windows file dialog COM interface; no shell command or project code is executed.
+- Added the Requirements page and Tauri command registration.
+- The current parser preserves raw declarations and conservative interpretations. Full comparison against M2/M3 installations, parser edge-case coverage, and Windows folder-picker behavior remain part of the integrated adjustment/verification work.
+- Automated tests, build, lint, and manual Windows checks are intentionally deferred until M4–M6 code preparation is complete.
