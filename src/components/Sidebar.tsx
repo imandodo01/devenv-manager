@@ -62,9 +62,9 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
       </nav>
 
       <div className="sidebar-copy mt-auto rounded-xl border border-slate-800/80 bg-slate-900/50 p-3">
-        <p className="text-xs font-medium text-slate-300">M1 · Application shell</p>
+        <p className="text-xs font-medium text-slate-300">v1 · Integrated workspace</p>
         <p className="mt-1 text-[11px] leading-5 text-slate-500">
-          Navigation is ready. Local environment features are introduced in later milestones.
+          Inventory, runtime selection, and project requirement inspection are available in this workspace.
         </p>
       </div>
     </aside>
