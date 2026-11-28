@@ -244,3 +244,31 @@ Initial issue estimates (planning only):
 - M6: 3–5 hours.
 
 Total serial planning estimate: 22–32 hours. Parallel preparation may reduce calendar waiting but does not remove engineering, review, or Windows verification effort. Re-estimate after the M2 support-matrix audit.
+
+
+---
+
+## 13. v1 scope decisions and design readiness — 2026-11-28
+
+This section supersedes conflicting M4–M6 planning assumptions above. M0–M3 remain accepted. The product owner approved the following v1 boundaries:
+
+- **M4:** Process and User runtime switching only. Machine scope is deferred beyond v1. Process scope configures processes launched by DEM; it cannot change the parent terminal or unrelated running processes. User scope affects persistent current-user configuration and future processes.
+- **M5:** one folder explicitly selected by the user through a folder picker. No automatic disk/repository discovery and no persistent repository registration prerequisite.
+- **Repository Inventory:** deferred beyond v1, including discovery, registration, lifecycle states, and persistent repository catalog.
+- **Worklist:** excluded from v1, including planned/pending setup records and task-management UI.
+
+### Design gates
+
+1. M4 implementation is blocked until the user accepts [ADR-0004](../architecture/ADR-0004-M4-RUNTIME-SWITCHING-SAFETY.md). The ADR defines Process/User semantics, PATH ownership, preview, confirmation, verification, rollback, and audit requirements. Machine scope is not an implementation option in v1.
+2. M5 implementation is blocked until the user approves [M5 Metadata Support Matrix](../milestones/M5_METADATA_SUPPORT_MATRIX.md), including exact metadata fields, constraint subsets, and bounded parsing limits.
+3. M6 follows [M6 Integration & UX Specification](../milestones/M6_INTEGRATION_SPECIFICATION.md) and integrates only accepted M1–M5 capabilities.
+
+### Proposed M5 parser boundary
+
+The initial proposal is limited to metadata for Node.js, PHP, Rust, and Java already represented in the M2/M3 local capability matrix. It excludes Python, Gradle DSL, lockfiles, package-manager resolution, network lookup, and arbitrary code execution. Every finding retains its source and raw value; ambiguous or unsupported declarations remain Unknown.
+
+### Updated execution sequence
+
+Design review → accept M4 Safety ADR → implement and verify M4 → approve M5 matrix → implement and verify M5 → integrate M6 → full Windows regression and release-readiness review.
+
+Repository Inventory and Worklist are not hidden dependencies for M5/M6 and must not be added back to v1 without a new explicit scope decision.
