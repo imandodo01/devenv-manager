@@ -39,7 +39,8 @@ Require fresh explicit confirmation immediately before every modifying User oper
 - DEM may remove or replace only entries positively identified as previously added and managed by DEM. Never infer ownership from a directory name alone.
 - Persist the minimal ownership record needed to identify DEM-managed entries. If ownership state is missing, corrupt, or inconsistent, stop and explain recovery without mutating configuration.
 - A no-op selection must not rewrite the environment.
-- Ownership metadata is stored in a DEM-owned directory under `%LOCALAPPDATA%`, separate from PATH. Writes use an atomic replace strategy. The record includes a schema version, managed entries, and integrity validation; missing, malformed, or inconsistent records fail closed.
+- Serialize User-scope apply and rollback across DEM instances with a per-session named Windows mutex, in addition to the in-process lock. Wait at most 30 seconds; if another instance is still operating, fail without changing PATH. An abandoned mutex is acquired only so the caller can re-read and validate the current Registry value and ownership state before proceeding.
+- Ownership metadata is stored in a DEM-owned directory under `%LOCALAPPDATA%`, separate from PATH. Writes use an atomic replace strategy. The record includes a schema version, managed entries, and integrity validation; missing, malformed, or inconsistent records fail closed. The SHA-256 checksum detects accidental corruption and inconsistent serialization; it is not authentication and does not protect against a malicious local actor who can rewrite both data and checksum.
 
 ### 4. Validation and application
 
